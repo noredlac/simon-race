@@ -1,4 +1,4 @@
-<!-- SIMÓN RACE v1.53 -->
+<!-- SIMÓN RACE v1.59 -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -160,7 +160,6 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 .p-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;padding:10px 16px 64px;max-width:560px;width:100%;margin:0 auto;text-align:center;overflow-y:auto}
 .p-phase{font-size:12px;font-weight:800;letter-spacing:2.5px;color:var(--cyan);text-transform:uppercase;min-height:16px}
 .p-title:empty,.p-sub:empty{display:none}
-#play:has(#vResult.on) .p-prog{visibility:hidden}
 .p-title{font-size:clamp(28px,8vw,42px);font-weight:900;letter-spacing:-.5px;line-height:1.05}
 .p-sub{color:var(--mute);font-size:16px;font-weight:500;max-width:420px;min-height:20px}
 .v{display:none;width:100%;flex-direction:column;align-items:center;gap:14px;margin-top:6px}
@@ -175,6 +174,12 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 .sbtn.bad{background:#3a0d16;animation:shake .35s}
 .sbtn.hint{box-shadow:0 0 0 3px #fff,0 0 24px var(--c)}
 .simon.locked .sbtn{pointer-events:none}
+.simon.locked .sbtn.was-right,.simon.locked .sbtn.was-wrong{filter:none!important;background:var(--c)!important}
+.simon.locked .sbtn.was-right{box-shadow:0 0 0 5px #2ee59d,0 0 30px 6px #2ee59d;transform:scale(1.05);z-index:2}
+.simon.locked .sbtn.was-wrong{box-shadow:0 0 0 5px #ff3b5c;z-index:2}
+.sbtn.was-right::after,.sbtn.was-wrong::after{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);white-space:nowrap;padding:2px 5px;border-radius:999px;font-size:clamp(10px,2.9vw,15px);font-weight:900}
+.sbtn.was-right::after{content:'✓ ERA';background:#2ee59d;color:#05221a}
+.sbtn.was-wrong::after{content:'TOCASTE';background:#ff3b5c;color:#fff}
 .simon.locked .sbtn:not(.lit){filter:saturate(.6) brightness(.8)}
 .simon.input{border-color:rgba(46,229,157,.5);box-shadow:0 0 0 4px rgba(46,229,157,.12)}
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
@@ -734,7 +739,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
       <button type="button" class="btn go eng-btn hidden" id="engBtn"></button>
       <div class="howto" id="howto">
         <div class="ht-goal">🏁 <b>Gana el primero que cruce la meta</b></div>
-        <div class="ht-it"><b>1</b><span><u>Simón dice</u><em>Mira los colores en el proyector.</em><em>Repítelos aquí en el mismo orden.</em></span></div>
+        <div class="ht-it"><b>1</b><span><u>Simón dice</u><em>Mira los colores.</em><em>Repítelos aquí en el mismo orden.</em></span></div>
         <div class="ht-it"><b>2</b><span><u>Avanzas</u><em>Aciertas: <span class="g">+3</span></em><em>El más rápido: <span class="c">⚡ +1</span></em><em>3 seguidas: <span class="y">🔥 +1</span></em><em>Fallas: te estrellas, no avanzas.</em></span></div>
         <div class="ht-it"><b>3</b><span><u>Caja de premio 🎁</u><em>Se activa sola, no tocas nada:</em><em>🔥 Turbo: +6</em><em>🚀 Cohete: +5</em><em>⭐ Estrellita: +1, golpeas a los de tus lados (−1) y nadie te ataca</em><em>🛢️ Tinta: tapa 2 botones a los demás</em><em>💙 Caparazón: −3 al primero</em><em>🏹 Disparo: eliges quién se pierde una ronda</em></span></div>
         <div class="ht-it"><b>4</b><span><u>Preguntas 🎤</u><em>Las responden los que van de últimos.</em></span></div>
@@ -858,7 +863,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 </div>
 <div id="toast" class="toast"></div>
 <button id="soundBtn" class="sound-btn" title="Sonido">🔊</button>
-<div class="ver">Simón Race v1.53 <b id="roomId"></b><br>Arley Calderón · Universidad de La Sabana</div>
+<div class="ver">Simón Race v1.59 <b id="roomId"></b><br>Arley Calderón · Universidad de La Sabana</div>
 
 <script>
 /* ======================================================================
@@ -960,7 +965,7 @@ const STAR_REACH = 10;      // casillas: hasta dónde alcanza a golpear a cada l
 const laneOff = l => { const r=Math.floor(l/12); return 5.5-(l-r*12)-(r%2?.5:0); }; // posición a lo ancho: + izquierda, − derecha
 const ATK_MS = 2400;        // disparos y tinta dentro de la película de la ronda
 const cineAtk=lr=>(((lr&&lr.scenes)||[]).find(x=>x.type==='attacks')||{}).log||[];
-const CINE = {intro:3000, go:2300, prize:1700, outro:300};  // todos avanzan a la vez → todos los poderes a la vez
+const CINE = {intro:1500, go:2300, prize:1700, outro:300};  // todos avanzan a la vez → todos los poderes a la vez
 const ATK = {intro:300, fly:850, hit:1500};     // todos los ataques a la vez
 const MAX_ASK = 3;
 const MAX_PLAYERS = 30;  // cupo de la pista
@@ -971,7 +976,7 @@ const POWERS = {
   shot:  {icon:'🏹', name:'Disparo',        kind:'throw', color:'#ff3b5c', desc:'Alguien no juega la próxima ronda'},
   blue:  {icon:'💙', name:'Caparazón azul', kind:'throw', color:'#3d7bff', desc:'El primero retrocede 3 casillas'},
   rocket:{icon:'🚀', name:'Cohete',         kind:'self',  color:'#ff8a1f', desc:'+5 casillas'},
-  star:  {icon:'⭐', name:'Estrellita',     kind:'self',  color:'#ffd23f', desc:'Tú +1, los de tus lados −1. Nadie te ataca la próxima ronda'},
+  star:  {icon:'⭐', name:'Estrellita',     kind:'self',  color:'#ffd23f', desc:''},
   turbo: {icon:'🔥', name:'Turbo',          kind:'self',  color:'#2de2e6', desc:'+6 casillas'}
 };
 const TAUNTS = ['¡Chao! 👋','Sorry no sorry 😇','Con cariño 💕','Nada personal 🤷','¡Nos vemos en la meta! 🏁','Eso te pasa por adelantarme 😤','¡Sorpresa! 🎁','Así es la vida 😎'];
@@ -1318,7 +1323,7 @@ function armDouble(btn, label, armedLabel, fn){
 ====================================================================== */
 const Sound = {
   ctx:null, muted:false,
-  init(){ if(!this.ctx){try{this.ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}} if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume(); },
+  init(){ if(!this.ctx){try{this.ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}} if(this.ctx&&this.ctx.state!=='running'&&this.ctx.state!=='closed')this.ctx.resume().catch(()=>{}); },
   tone(f,d,type='square',v=.06,w=0,slide=null){
     if(this.muted||!this.ctx)return; const t=this.ctx.currentTime+w;
     const o=this.ctx.createOscillator(),g=this.ctx.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
@@ -1338,6 +1343,11 @@ const Sound = {
     this.noise(.55,.3,.38);
     this.tone(65,1,'sawtooth',.3,.38,300); this.tone(130,1,'square',.14,.38,600); this.tone(98,.9,'sawtooth',.2,.45,420);
     this.tone(220,.55,'sawtooth',.2,1.3,80); this.tone(440,.25,'square',.12,1.45); this.tone(554,.25,'square',.1,1.45);
+  },
+  arrive(){ // proyector: llega un carro a la pista
+    this.init();
+    if(!this.muted && this.ctx && this.ctx.state!=='running') toast('🔇 Toca la pantalla para activar el sonido');
+    this.engine(); [0,.2].forEach(w=>{ this.tone(523,.16,'square',.22,w); this.tone(659,.16,'square',.18,w); });
   },
   inked(){ this.tone(220,.28,'triangle',.12); this.tone(440,.12,'square',.025); },
   simon(i){ this.tone(SIMON[i].f,.28,'triangle',.12); this.tone(SIMON[i].f*2,.12,'square',.025); },
@@ -1374,7 +1384,7 @@ const Sound = {
   lastlap(){ [523,659,784,1047,784,1047,1319].forEach((f,i)=>this.tone(f,.12,'square',.06,i*.09)); this.noise(.4,.08,.6); },
   win(){ const n=[[523,.12],[523,.12],[523,.12],[659,.3],[587,.12],[659,.12],[784,.55]]; let t=0; n.forEach(([f,d])=>{this.tone(f,d,'square',.06,t);this.tone(f/2,d,'triangle',.06,t);t+=d+.02;}); }
 };
-Object.keys(Sound).forEach(k=>{ if(typeof Sound[k]!=='function'||['init','tone','noise','simon','inked','ok','crash','honk','engine','light','go'].includes(k)) return; const f=Sound[k]; Sound[k]=function(...a){ if(!Sound.player||myRole!=='player') return f.apply(Sound,a); }; });
+Object.keys(Sound).forEach(k=>{ if(typeof Sound[k]!=='function'||['init','tone','noise','simon','inked','ok','crash','honk','engine','arrive','light','go'].includes(k)) return; const f=Sound[k]; Sound[k]=function(...a){ if(!Sound.player||myRole!=='player') return f.apply(Sound,a); }; });
 document.addEventListener('pointerdown',()=>Sound.init());
 document.addEventListener('keydown',()=>Sound.init());
 $('soundBtn').addEventListener('click',()=>{Sound.muted=!Sound.muted;$('soundBtn').textContent=Sound.muted?'🔇':'🔊';});
@@ -1529,8 +1539,8 @@ const isHost = ()=> myRole==='teacher' && S && S.hostId===TAB_ID;
 function hostBanner(){
   let b=$('hostBan'); const show=myRole==='teacher' && !!S.hostId && S.hostId!==TAB_ID;
   if(!b){ if(!show) return; b=document.createElement('div'); b.id='hostBan'; b.className='host-ban';
-    b.innerHTML='📺 Otra pantalla está controlando el juego. Esta solo mira. <button class="btn primary" id="hostTake">Tomar control</button>';
-    document.body.appendChild(b); armDouble($('hostTake'),'Tomar control','¿Seguro? Toca otra vez',()=>{ upd({hostId:TAB_ID}); Clock.sync(); }); }
+    b.innerHTML='📺 Otra pantalla está controlando el juego. <button class="btn primary" id="hostTake">Tomar control</button>';
+    document.body.appendChild(b); $('hostTake').onclick=()=>{ Sound.click(); upd({hostId:TAB_ID}); Clock.sync(); }; }
   b.style.display=show?'flex':'none';
 }
 function activeIds(s){ return Object.keys(s.players||{}).filter(id=>{const p=s.players[id];return p&&!p.removed;}); }
@@ -2094,7 +2104,7 @@ const Player = (()=>{
     if(S.ver && S.ver!==VER){ c='turn'; t='🔄 RECARGA LA PÁGINA'; }
     else if(S.paused) t='⏸ PAUSA';
     else if(stuck.go && Date.now()-stuck.t>25000) t='⚠️ AVÍSALE AL PROFE';
-    else if(view==='vSimon'){ const inp=$('simon').classList.contains('input'); c=inp?'turn':'look'; t= sim&&sim.done?'✅ ¡PERFECTO!':inp?'👉 ¡REPITE!':'🧠 MEMORIZA'; }
+    else if(view==='vSimon'){ const inp=$('simon').classList.contains('input'); c=inp?'turn':'look'; t= sim&&sim.done?(sim.ok?'✅ ¡PERFECTO!':''):inp?'👉 ¡REPITE!':'🧠 MEMORIZA'; }
     $('lapPill').classList.toggle('hidden', !(inLastLap() && S.phase==='go' && view==='vSimon'));
     const e=$('cue'); if(e.dataset.t!==t){ e.dataset.t=t; e.textContent=t; e.className='cue '+c; } e.classList.toggle('hidden',!t);
   }
@@ -2135,7 +2145,7 @@ const Player = (()=>{
     $('vWait').classList.toggle('enter', on && (ph==='lobby'||ph==='countdown')); $('vWait').classList.toggle('launch', ph==='countdown' && !on);
     if(call){ setView('vWait'); if(engSeen.id!==g.id+'|'+g.until){ engSeen={id:g.id+'|'+g.until,t:Date.now()}; Sound.honk(); vibrate([80,60,80]); document.querySelector('.p-main').scrollTop=0; }
       head('¡A la pista!'); engLabel(); }
-    else if(ph==='lobby' && on){ setView('vWait'); head('✅ ¡Estás en la pista!','Busca tu carro en el proyector'); }
+    else if(ph==='lobby' && on){ setView('vWait'); head('✅ ¡Estás en la pista!'); }
     else if(ph==='lobby'){ setView('vWait'); head('¡Estás dentro! 🏎️'); }
     else if(ph==='countdown'){ semaforo(()=>S.deadlineAt-Clock.now(),700,'🧠 ¡Ya viene Simón!',()=>S.phase==='countdown'&&myRole==='player'); setView('vWait'); head(''); }
     else if(ph==='go'){
@@ -2191,11 +2201,11 @@ const Player = (()=>{
   // una sola pantalla desde que termina hasta que salen las posiciones
   function doneScreen(){
     const m=me(), r=m.res&&m.res.go===S.goId?m.res:null, ok=r?r.ok:sim&&sim.ok;
-    const cur=sim&&sim.goId===S.goId&&sim.ok!=null?sim:null, look='👀 Mira el proyector';
-    if(!r && !cur){ setView('vWait'); head('⏰ Se acabó el tiempo',look); return; }
+    const cur=sim&&sim.goId===S.goId&&sim.ok!=null?sim:null;
+    if(!r && !cur){ setView('vWait'); head('⏰ Se acabó el tiempo'); return; }
     if(!ok && view!=='vCrash' || ok) setView('vWait');
     const t=cur&&cur.title||(ok?'':'💥 ¡Te estrellaste!'), sub=cur&&cur.sub||'';
-    if(!t && !sub) head(look); else head(t||sub, t&&sub?sub:look);
+    head(t||sub||'✅ ¡Listo!', t&&sub?sub:'');
   }
   // te dispararon: tu carro quieto con la flecha clavada
   function shotScreen(by,sub){
@@ -2230,12 +2240,14 @@ const Player = (()=>{
   }
 
   /* ---------- Simón ---------- */
+  const REVIEW_MS=2200;
+  function clearMarks(){ btns.forEach(b=>b.classList.remove('was-right','was-wrong')); }
   function light(i,ms,cls='lit'){ const b=btns[i]; b.classList.add(cls); setTimeout(()=>b.classList.remove(cls),ms); }
   function dots(n,fill,okUpTo){ $('seqDots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<okUpTo?'ok':i<fill?'on':''}"></i>`).join(''); }
   function cancelSim(){ token++; if(sim){ sim.done=true; clearTimeout(sim.to); } $('simon').classList.add('locked'); $('simon').classList.remove('input'); }
   async function startSim(){
     const my=++token, seq=S.sequence.slice(), step=S.stepMs, inputMs=S.inputMs;
-    sim={goId:S.goId,seq,idx:0,done:false}; busyUntil=0;
+    sim={goId:S.goId,seq,idx:0,done:false}; busyUntil=0; clearMarks();
     setView('vSimon'); $('simon').classList.add('locked'); $('simon').classList.remove('input');
     $('tFill').style.transition='none'; $('tFill').style.transform='scaleX(1)';
     dots(seq.length,0,0);
@@ -2269,9 +2281,7 @@ const Player = (()=>{
       light(i,180); tone(i); sim.idx++; dots(sim.seq.length,0,sim.idx); vibrate(15);
       if(sim.idx>=sim.seq.length) finish(true);
     }else{
-      b.classList.add('bad'); setTimeout(()=>b.classList.remove('bad'),500);
-      btns[want].classList.add('hint'); setTimeout(()=>btns[want].classList.remove('hint'),900);
-      finish(false);
+      finish(false,false,i);
     }
   }));
   // poderes según la posición (estilo Mario Kart)
@@ -2289,7 +2299,7 @@ const Player = (()=>{
     let r=Math.random()*pool.reduce((a,b)=>a+b[1],0);
     for(const [k,w] of pool){ if((r-=w)<0) return k; } return pool[0][0];
   }
-  function finish(ok,timeout){
+  function finish(ok,timeout,pressed){
     if(!sim||sim.done) return; sim.done=true; clearTimeout(sim.to);
     const ms=Math.round(performance.now()-sim.inputStart), m=me(), goId=sim.goId;
     $('simon').classList.add('locked'); $('simon').classList.remove('input');
@@ -2297,7 +2307,7 @@ const Player = (()=>{
     const power= ok ? rollPower() : null;
     sim.ok=ok; sim.title= ok?'✅ ¡Perfecto!': timeout?'⏰ ¡Se acabó el tiempo!':'💥 ¡Te estrellaste!';
     const rev= ok && m.revenge && S.players[m.revenge] && !S.players[m.revenge].removed ? m.revenge : null;
-    upd({['players.'+myId+'.res']:{go:goId,ok,ms,power,target:null,taunt:power?autoTaunt():null,revenge:!!rev,revTaunt:rev?autoTaunt():null,decided:!power}});
+    upd({['players.'+myId+'.res']:{go:goId,ok,ms,power,target:null,taunt:power?autoTaunt():null,revenge:!!rev,revTaunt:rev?autoTaunt():null,decided:ok&&!power}}); // si falló, el proyector espera a que vea su choque
     if(ok){
       Sound.ok();
       const fire=(m.streak||0)+1>=STREAK_AT;
@@ -2307,8 +2317,13 @@ const Player = (()=>{
       if(power){ busy(60000); setTimeout(()=>postFlow(goId,power),700); }
       else { busy(300); setTimeout(waitAll,350); }
     } else {
-      crashAnim(sim.title,'👀 Mira el proyector');
-      setTimeout(waitAll,2350);
+      // primero se ve qué tocó y cuál era; después el choque
+      const want=btns[sim.seq[sim.idx]], mine=btns[pressed], goNow=goId;
+      clearMarks(); want.classList.add('was-right'); if(mine) mine.classList.add('was-wrong');
+      head(timeout?'⏰ Se acabó el tiempo':'❌ ¡Esa no era!');
+      busy(REVIEW_MS+2300);
+      setTimeout(()=>{ if(!sim||sim.goId!==goNow||S.goId!==goNow){ return clearMarks(); } clearMarks(); crashAnim(sim.title,''); setTimeout(waitAll,2350); },REVIEW_MS);
+      setTimeout(()=>{ const x=me(); if(x&&x.res&&x.res.go===goId) upd({['players.'+myId+'.res.decided']:true}); },REVIEW_MS+2800);
     }
   }
   async function postFlow(goId,power){
@@ -2373,26 +2388,13 @@ const Player = (()=>{
   /* ---------- posiciones ---------- */
   let resKey='';
   function showResult(){
-    const lr=S.lastResults||{}, mv=lr.moves&&lr.moves[myId], m=me(), down=(S.down||{})[myId], L=S.trackLen;
-    const before=(lr.before||{})[myId], from=before==null?m.pos:before, d=m.pos-from, cs=n=>`${n} casilla${n===1?'':'s'}`;
-    setView('vResult');
-    head(d>0?`+${cs(d)}`: d<0?`−${cs(-d)}`:`Vas de ${placeOf(myId)}º`);
+    const m=me(); setView('vResult'); head(`Vas de ${placeOf(myId)}º`);
+    // solo posiciones: mi puesto con el de adelante y el de atrás
     const r=ranked(S), me_i=r.findIndex(p=>p.id===myId), key=[S.goId,r.map(p=>p.id+p.pos).join()].join('|');
     if(resKey===key) return; resKey=key;
-    // de dónde salieron las casillas
-    const why=[]; if(mv&&mv.ok){ const k=mv.mult||1; why.push(['✅ Acertaste',MOVE*k]); if(mv.fast) why.push(['⚡ El más rápido',NITRO*k]); if(mv.fire) why.push(['🔥 Racha',k]);
-      const pz=(lr.scenes||[]).find(x=>x.type==='prize'&&x.id===myId&&x.to>x.from); if(pz) why.push([POWERS[pz.power].icon+' '+POWERS[pz.power].name,pz.to-pz.from]); }
-    const base=why.length; (lr.scenes||[]).forEach(x=>(x.hits||[]).forEach(h=>{ if(h.id===myId&&h.to<h.from) why.push([`⭐ ${nameOf(x.id)} te golpeó`,h.to-h.from]); }));
-    cineAtk(lr).forEach(e=>{ if(e.type==='blue'&&e.target===myId&&e.to<e.from) why.push([`💙 ${nameOf(e.by)} te lanzó el caparazón`,e.to-e.from]); });
-    // mi puesto con el de adelante y el de atrás
-    const a=clamp(me_i-1,0,Math.max(0,r.length-3)), near=r.slice(a,a+3);
-    const pct=v=>100*clamp(v,0,L)/L;
-    $('rBox').innerHTML=`<div class="rr-track"><div class="rr-road"><div class="rr-fill" style="left:${pct(from)}%"></div><div class="rr-car" style="left:${pct(from)}%">${carSVG(m.model,m.color)}</div></div><span class="rr-end">🏁</span></div>`+
-      (why.length>1||why.length>base?`<div class="rr-why">${why.map(w=>`<span>${w[0]} <b${w[1]<0?' class="neg"':''}>${w[1]<0?'−'+-w[1]:'+'+w[1]}</b></span>`).join('')}</div>`:'')+
-      `<div class="rr-list">${near.map((p,i)=>{ const g=p.pos-m.pos, mine=p.id===myId;
-        return `<div class="rr-row${mine?' me':''}"><b>${a+i+1}°</b>${carSVG(p.model,p.color)}<span>${mine?'Tú':esc(p.name)}</span><em>${mine?'':g===0?'empatados':cs(Math.abs(g))+(g>0?' adelante':' atrás')}</em></div>`; }).join('')}</div>`;
-    const car=$('rBox').querySelector('.rr-car'), fill=$('rBox').querySelector('.rr-fill');
-    void car.offsetWidth; setTimeout(()=>{ car.style.left=pct(m.pos)+'%'; fill.style.width=Math.max(0,pct(m.pos)-pct(from))+'%'; },250);
+    const cs=n=>`${n} casilla${n===1?'':'s'}`, a=clamp(me_i-1,0,Math.max(0,r.length-3));
+    $('rBox').innerHTML=`<div class="rr-list">${r.slice(a,a+3).map((p,i)=>{ const g=p.pos-m.pos, mine=p.id===myId;
+      return `<div class="rr-row${mine?' me':''}"><b>${a+i+1}°</b>${carSVG(p.model,p.color)}<span>${mine?'Tú':esc(p.name)}</span><em>${mine?'':g===0?'empatados':cs(Math.abs(g))+(g>0?' adelante':' atrás')}</em></div>`; }).join('')}</div>`;
   }
 
   /* ---------- momento estelar ---------- */
@@ -2408,7 +2410,7 @@ const Player = (()=>{
     const key=ids.join(',')+'|'+S.question;
     if(isMe && lastQKey!==key){ vibrate([200,100,200]); }
     lastQKey=key;
-    if(!ids.length){ $('pQ').className='hidden'; head('👀 Mira el proyector'); return; }
+    if(!ids.length){ $('pQ').className='hidden'; head('⏳ Un momento…'); return; }
     if(qt==='tvm'){
       const who=nameOf(ids[0]);
       if(isMe){
@@ -2450,8 +2452,8 @@ const Player = (()=>{
       const shot=(S.hurt||{})[myId]||(S.down||{})[myId];
       setTimeout(()=>crashAnim(shot?`🎯 ¡Te disparó ${nameOf(shot)}!`:`💙 ¡${nameOf(hit.by)} te lanzó el caparazón azul!`, shot?'Esta ronda no juegas':`Retrocedes ${hit.from-hit.to} casillas · 😤 si aciertas, se la devuelves`),ATK.intro); return; }
     if(blk) head('⭐ ¡Bloqueado!',`Tu estrellita frenó el ataque de ${nameOf(blk.by)}`);
-    else if(mine.length){ const e=mine[0]; head(e.type==='oil'?'🛢️ ¡Tu tinta va en camino!':`${e.type==='blue'?'💙':'🎯'} ¡Tu ataque va hacia ${nameOf(e.target)}!`,'Míralo en el proyector 🎬'); }
-    else head('Mira el proyector 👀', oilers.length?`🛢️ Ojo: ${namesOf(oilers.map(e=>e.by))} lanzó tinta para esta ronda`:'La ronda arranca enseguida…');
+    else if(mine.length){ const e=mine[0]; head(e.type==='oil'?'🛢️ ¡Tu tinta va en camino!':`${e.type==='blue'?'💙':'🎯'} ¡Tu ataque va hacia ${nameOf(e.target)}!`); }
+    else head('⚔️ Ataques', oilers.length?`🛢️ Ojo: ${namesOf(oilers.map(e=>e.by))} lanzó tinta para esta ronda`:'La ronda arranca enseguida…');
   }
 
   /* ---------- final: premios y podio ---------- */
@@ -2463,9 +2465,9 @@ const Player = (()=>{
       [awAt,awEnd,finAt].forEach(t=>setTimeout(onState,t-now+60));
     }
     const now=Date.now(), aw=(S.awards||[]).find(a=>a.id===myId);
-    if(now<awAt){ setView('vWait'); head('🏅 Vienen los premios','👀 Mira el proyector'); return; }
+    if(now<awAt){ setView('vWait'); head('🏅 Vienen los premios'); return; }
     if(now<awEnd && aw){ setView('vAward'); head(''); $('awardBig').innerHTML=`<div class="ai">${aw.icon}</div><b>${esc(aw.t)}</b><small>${esc(aw.d)}</small>`; if(!showFinal.v){ showFinal.v=1; vibrate(120); } return; }
-    if(now<finAt){ setView('vWait'); head('🥁 Viene el podio','👀 Mira el proyector'); return; }
+    if(now<finAt){ setView('vWait'); head('🥁 Viene el podio'); return; }
     const place=(S.ranking||ranked(S).map(p=>p.id)).indexOf(myId)+1;
     setView(aw?'vAward':'vWait');
     head(place===1?'🏆 ¡GANASTE!':`${place<=3?'🏅 ':''}Quedaste de ${place}º`);
@@ -2858,7 +2860,7 @@ const trackPt=(s,lane)=>({s:s-Math.floor((lane+.001)/12)*46,o:laneOff(lane+.0001
   function offPath(ctx,s0,s1,off){ ctx.beginPath(); for(let s=s0;;s=Math.min(s1,s+6)){ const c=center(s); const x=c.x+c.ty*off,y=c.y-c.tx*off; s===s0?ctx.moveTo(x,y):ctx.lineTo(x,y); if(s>=s1)break; } }
 
   let cv,ctx,bg,k=1,trackLen=27,visible=false,raf=null,last=0;
-  const cars={}; let bubbles=[],parts=[],pops=[],projs=[],shakeUntil=0,animGo=null,animAtk=null,inited=false,answered={},shields={};
+  const cars={}; let bubbles=[],parts=[],pops=[],projs=[],shakeUntil=0,animGo=null,animAtk=null,inited=false,answered={};
   let cine=null, camFollow=null, lb=0; const cam={x:W/2,y:H/2,z:1}; let camT={x:W/2,y:H/2,z:1};
   const cellS=c=>c/trackLen*L, carS=pos=>cellS(pos)-OFF;
 
@@ -2915,7 +2917,6 @@ const trackPt=(s,lane)=>({s:s-Math.floor((lane+.001)/12)*46,o:laneOff(lane+.0001
     const lenChanged=trackLen!==s.trackLen; trackLen=s.trackLen; if(lenChanged && cv) drawBg();
     answered={}; if(s.phase==='go') (s.roster||[]).forEach(id=>{const p=s.players[id]; if(p&&p.res&&p.res.go===s.goId) answered[id]=1;});
     const ids=activeIds(s).filter(id=>s.phase!=='lobby'||engineOn(s,s.players[id]));
-    shields={}; ids.forEach(id=>{ const v=s.players[id].shield||0; if(v>=Math.max(1,s.round) && !(s.phase==='results'&&v>s.round)) shields[id]=1; });
     Object.keys(cars).forEach(id=>{ if(!ids.includes(id)) delete cars[id]; });
     // mientras entran a la pista, la cámara se acerca a la salida
     if(s.phase==='lobby' && s.gate){ pitCam=true; camFollow=null; camT={x:XL,y:ROWS[0],z:2.1}; } else if(pitCam){ pitCam=false; wide(); }
@@ -2926,7 +2927,7 @@ const trackPt=(s,lane)=>({s:s-Math.floor((lane+.001)/12)*46,o:laneOff(lane+.0001
       const p=s.players[id];
       let c=cars[id];
       if(!c){ c=cars[id]={s:carS(p.pos),lane:p.lane,laneT:p.lane,spin:0,anim:null,crash:null}; if(inited&&s.phase==='lobby'){ c.s=-LEAD+10; tweenTo(c,carS(p.pos),1500); c.arrive=performance.now();
-        if(performance.now()-revAt>500){ revAt=performance.now(); Sound.engine(); shake(350); }
+        if(performance.now()-revAt>500){ revAt=performance.now(); Sound.arrive(); shake(350); }
         const q=pose(c.s,p.lane); burst(q.x,q.y,colorOf(p.color),18,3); } }
       c.model=p.model; c.color=p.color; c.name=p.name; c.laneT=p.lane; c.fire=(p.streak||0)>=STREAK_AT && s.phase!=='results';
       if(!cine && !newRes && !newAtk && !c.anim && Math.abs(c.s-carS(p.pos))>.5) tweenTo(c,carS(p.pos),800);
@@ -2956,7 +2957,7 @@ const trackPt=(s,lane)=>({s:s-Math.floor((lane+.001)/12)*46,o:laneOff(lane+.0001
     const D=cineDuration(lr)-CINE.intro, M=lr.moves||{}, prizes=cinePrizes(lr); cine={end:now+CINE.intro+D,steps,cap:null,label:'RONDA '+lr.round};
     const cap=mkCap(), wideSc=(lr.scenes||[]).find(x=>x.type==='wide')||{}, fin=(lr.scenes||[]).find(x=>x.type==='finish');
     // 0) pausa para que lean su equipo y levanten la mirada: aviso y 3·2·1
-    ['3','2','1'].forEach((txt,i)=>steps.push({t:now+i*1000,done:false,fn:()=>{ introShow(txt); Sound.beep(false); }}));
+    ['3','2','1'].forEach((txt,i)=>steps.push({t:now+i*CINE.intro/3,done:false,fn:()=>{ introShow(txt); Sound.beep(false); }}));
     steps.push({t:now+CINE.intro-60,done:false,fn:()=>{ introShow(null); Sound.beep(true); }});
     // 1) todos avanzan o chocan al mismo tiempo
     at(100,()=>{ const to={}; activeIds(S).forEach(id=>{ to[id]=[carS(S.players[id].pos)].concat(M[id]?[carS(M[id].mid)]:[]); }); groupCam(to); Sound.move(); (wideSc.ids||[]).forEach(id=>{ const m=M[id], c=cars[id]; if(!m||!c) return;
@@ -2983,7 +2984,7 @@ const trackPt=(s,lane)=>({s:s-Math.floor((lane+.001)/12)*46,o:laneOff(lane+.0001
     }
     // 2c) disparos, caparazón y tinta salen del carro que los ganó
     const atk=cineAtk(lr), A0=CINE.go+(prizes.length?CINE.prize-700:200)+(stars.length?STAR_MS:0);
-    Object.values(cars).forEach(c=>{ c.brokeAt=0; c.inkAt=0; });
+    Object.values(cars).forEach(c=>{ c.brokeAt=0; c.inkAt=0; c.starFx=0; });
     if(atk.length){
       atk.forEach(e=>{ if(e.type==='shot'&&cars[e.target]) cars[e.target].brokeAt=now+CINE.intro+A0+900; });
       at(A0,()=>{ camFollow=null; groupCam(); let ink=0, shot=0;
@@ -3102,7 +3103,7 @@ const trackPt=(s,lane)=>({s:s-Math.floor((lane+.001)/12)*46,o:laneOff(lane+.0001
     list.sort((a,b)=>(a[1].ram?1e4:0)+cpose(a[1]).y-(b[1].ram?1e4:0)-cpose(b[1]).y).forEach(([id,c])=>{
       const p=cpose(c), im=carImg(c.model,c.color);
       ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a+c.spin);
-      const starOn = shields[id] || (c.starFx && (cine || now-c.starFx<2000));
+      const starOn = !!(c.starFx && cine);
       const broken = !c.crash && (((S.down||{})[id] && ['go','results','standings','question','trivia'].includes(S.phase)) || ((S.hurt||{})[id] && now>=(c.brokeAt||0) && ['results','standings','question','trivia','attack'].includes(S.phase)));
       if(broken) ctx.rotate(.55);
       if(starOn){ const pul=.6+.4*Math.sin(now/110), hue=(now/3)%360;
