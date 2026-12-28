@@ -115,6 +115,11 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 .sw.taken::after{content:'';position:absolute;left:15%;right:15%;top:50%;height:3px;background:#fff;transform:rotate(-45deg);border-radius:2px}
 .form input{width:100%;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font:700 20px var(--font);outline:none;transition:border .2s,box-shadow .2s}
 .form input:focus{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(45,226,230,.15)}
+#step1,#step2,#members,#about{display:flex;flex-direction:column;gap:12px}
+#step1.hidden,#step2.hidden{display:none}
+.count{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.count button{padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font:800 20px var(--font);cursor:pointer}
+.count button.on{border-color:var(--cyan);background:rgba(45,226,230,.18)}
 .msg{min-height:20px;text-align:center;font-weight:600;color:var(--yellow);font-size:14px}
 @media (min-width:860px){
   .join-wrap{grid-template-columns:1.15fr 1fr;align-items:start;padding-top:40px}
@@ -192,9 +197,17 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 .wait-car{width:min(70vw,300px);animation:float 3s ease-in-out infinite;filter:drop-shadow(0 16px 16px rgba(0,0,0,.5))}
 .wait-car svg{width:100%;height:auto}
 .howto{display:flex;flex-direction:column;gap:7px;width:100%;max-width:460px;text-align:left}
+#lapPill{font-size:18px;font-weight:900;padding:12px 18px}
 .howto .ht-goal{padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(255,210,63,.18),rgba(255,59,92,.14));border:1px solid rgba(255,210,63,.45);font-size:16px;text-align:center}
 .howto .ht-it{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:500;font-size:14px;line-height:1.38}
-.howto .ht-it u{text-decoration:none;font-weight:900;color:#fff}
+.howto .ht-it u{text-decoration:none;font-weight:900;color:#fff;display:block;margin-bottom:3px}
+.howto .ht-it em{font-style:normal;display:block;margin-top:3px}
+@media (min-width:860px){
+  #play .p-main:has(#howto:not(.hidden)){max-width:1200px}
+  #play .howto:not(.hidden){display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:1160px;align-items:stretch}
+  .howto .ht-goal,.howto .ht-tip{grid-column:1/-1}
+  .howto .ht-it{font-size:15px;padding:14px}
+}
 .howto .ht-tip{text-align:center;font-size:13px;color:var(--mute);padding:4px 0 8px}
 .howto .g{color:var(--green,#2ee59d);font-weight:800}.howto .c{color:#2de2e6;font-weight:800}.howto .y{color:#ffd23f;font-weight:800}
 .howto li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:15px}
@@ -514,7 +527,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
   <div class="intro-hud">
     <span><b class="r">1UP</b> EN SALA <b id="hudCount">00</b></span>
     <span><b class="y">HI-SCORE</b> 999999</span>
-    <span><b class="c">MAX</b> 12P</span>
+    <span><b class="c">MAX</b> 30 EQUIPOS</span>
   </div>
   <div class="intro-ui">
     <div class="logo"><div class="l1">SIMÓN</div><div class="l2">RACE</div></div>
@@ -545,15 +558,21 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
       </div>
     </div>
     <div class="form">
-      <div class="lbl">Color <span class="mute" id="colorName"></span></div>
-      <div class="colors" id="colorGrid"></div>
-      <label class="lbl" for="nameInput">Tu nombre o apodo</label>
-      <input id="nameInput" maxlength="12" autocomplete="off" placeholder="Ej: Sofi">
-      <label class="lbl" for="cityInput">¿De dónde eres? <span class="mute">ciudad o pueblo</span></label>
-      <input id="cityInput" maxlength="24" autocomplete="off" placeholder="Ej: Zipaquirá">
-      <label class="lbl" for="oddInput">Un dato raro tuyo <span class="mute">🤫 secreto</span></label>
-      <input id="oddInput" maxlength="48" autocomplete="off" placeholder="Ej: tengo 3 gatos y se llaman como planetas">
-      <button class="btn primary big wide" id="joinBtn">Entrar a la carrera</button>
+      <div id="step1">
+        <div class="lbl">Color <span class="mute" id="colorName"></span></div>
+        <div class="colors" id="colorGrid"></div>
+        <div class="lbl">¿Cuántos son?</div>
+        <div class="count" id="countSel"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button></div>
+        <div id="members"></div>
+        <label class="lbl" for="nameInput">Nombre del grupo</label>
+        <input id="nameInput" maxlength="12" autocomplete="off" placeholder="Ej: Los Turbo">
+        <button class="btn primary big wide" id="nextBtn">Siguiente ▶</button>
+      </div>
+      <div id="step2" class="hidden">
+        <div id="about"></div>
+        <button class="btn primary big wide" id="joinBtn">Entrar a la carrera</button>
+        <button type="button" class="btn wide" id="stepBack">Volver</button>
+      </div>
       <div class="msg" id="joinMsg"></div>
     </div>
   </div>
@@ -569,7 +588,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
   </header>
   <div class="p-prog"><div class="p-prog-fill" id="pProg"></div><span class="p-flag">🏁</span></div>
   <main class="p-main">
-    <div class="lap-pill hidden" id="lapPill">🏁 ÚLTIMA VUELTA · todo vale doble</div>
+    <div class="lap-pill hidden" id="lapPill">🏁 ÚLTIMA VUELTA · ¡acá todo vale el doble!</div>
     <div class="p-phase" id="pPhase"></div>
     <h2 class="p-title" id="pTitle"></h2>
     <p class="p-sub" id="pSub"></p>
@@ -578,12 +597,10 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
       <div class="wait-car" id="wCar"></div>
       <div class="howto" id="howto">
         <div class="ht-goal">🏁 <b>Gana el primero que cruce la meta</b></div>
-        <div class="ht-it"><b>1</b><span><u>Simón dice</u>: en el proyector sale una secuencia de colores. Memorízala y repítela aquí en el mismo orden.</span></div>
-        <div class="ht-it"><b>2</b><span><u>Avanzas</u>: aciertas <span class="g">+3</span> · el más rápido <span class="c">⚡ NITRO +1</span> · 3 seguidas <span class="y">🔥 +1</span>. Si fallas te estrellas y no avanzas.</span></div>
-        <div class="ht-it"><b>3</b><span><u>Caja de premio</u> 🎁: 🛢️ Tinta (mancha el Simón de todos) · 🎯 Disparo (−2 a quien elijas) · 💙 Caparazón (−3 al primero) · 🚀 Cohete (+5 si vas de último) · ⭐ Estrellita (nada te afecta) · 🔥 Turbo (+6). Si te atacan: 😤 venganza.</span></div>
-        <div class="ht-it"><b>4</b><span><u>Momento estelar</u> 🎤: a los que van atrás les toca levantar la mano y responder una pregunta para conocernos. A veces sale 🤥 <b>2 verdades y 1 mentira</b>: dices 3 cosas de ti y el salón adivina la mentira. Tienes 1 🃏 comodín para pasar.</span></div>
-        <div class="ht-it"><b>5</b><span><u>¿Quién es quién?</u> 🕵️: sale el dato raro de alguien y 4 opciones. Adivina de quién es (<span class="g">+2</span>) y esa persona nos cuenta.</span></div>
-        <div class="ht-it"><b>6</b><span><u>Última vuelta</u> 🏁: cerca de la meta todo vale doble.</span></div>
+        <div class="ht-it"><b>1</b><span><u>Simón dice</u><em>Mira los colores en el proyector.</em><em>Repítelos aquí en el mismo orden.</em></span></div>
+        <div class="ht-it"><b>2</b><span><u>Avanzas</u><em>Aciertas: <span class="g">+3</span></em><em>El más rápido: <span class="c">⚡ +1</span></em><em>3 seguidas: <span class="y">🔥 +1</span></em><em>Fallas: te estrellas, no avanzas.</em></span></div>
+        <div class="ht-it"><b>3</b><span><u>Caja de premio 🎁</u><em>🛢️ Tinta: mancha el Simón de todos</em><em>🎯 Disparo: −2 a quien elijas</em><em>💙 Caparazón: −3 al primero</em><em>🚀 Cohete: +5 si vas de último</em><em>⭐ Estrellita: nada te afecta</em><em>🔥 Turbo: +6</em><em>😤 Si te atacan: venganza</em></span></div>
+        <div class="ht-it"><b>4</b><span><u>Momento estelar 🎤</u><em>Los que van de últimos responden unas preguntas.</em></span></div>
         <div class="ht-tip">⚠️ No cierres esta página mientras juegas</div>
       </div>
     </div>
@@ -704,7 +721,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 </div>
 <div id="toast" class="toast"></div>
 <button id="soundBtn" class="sound-btn" title="Sonido">🔊</button>
-<div class="ver">Simón Race v1.22<br>Arley Calderón · Universidad de La Sabana</div>
+<div class="ver">Simón Race v1.26 <b id="roomId"></b><br>Arley Calderón · Universidad de La Sabana</div>
 
 <script>
 /* ======================================================================
@@ -749,6 +766,9 @@ try{
       await a.signInAnonymously();
     })();
   } else ROOM = db.collection('simonRace').doc('global');
+  // identificador visible de la sala: profe y jugadores deben ver el mismo
+  let h=0; for(const c of String(cfg.projectId||'')+'/'+ROOM.path) h=(h*31+c.charCodeAt(0))>>>0;
+  document.getElementById('roomId').textContent='· Sala '+h.toString(36).toUpperCase().slice(-4).padStart(4,'0');
 }catch(e){ FB_ERR = e.message || String(e); }
 const CONFIG_MISSING = !window.__SIMON_STUB && !IN_CANVAS && firebaseConfig.apiKey === 'TU_API_KEY';
 
@@ -1472,37 +1492,61 @@ const Join = (()=>{
     document.querySelectorAll('.sw').forEach(b=>b.classList.toggle('taken',taken.includes(b.dataset.c)));
   }
   function open(){
-    myRole=null; showScreen('join'); refreshTaken(); render();
+    myRole=null; showScreen('join'); step(1); refreshTaken(); render();
     $('joinMsg').textContent = S.phase!=='lobby' ? 'La carrera ya arrancó: entras desde la salida en la próxima ronda.' : '';
-    setTimeout(()=>$('nameInput').focus(),300);
+    setTimeout(()=>$('mem0').focus(),300);
   }
   $('mPrev').onclick=()=>{model=(model+NM-1)%NM;render();refreshTaken();swap();Sound.sel();};
   $('mNext').onclick=()=>{model=(model+1)%NM;render();refreshTaken();swap();Sound.sel();};
   $('colorGrid').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;color=b.dataset.c;render();Sound.sel();});
   $('joinBack').onclick=()=>{ ss('srRole',null); Intro.back(); };
-  $('nameInput').addEventListener('keydown',e=>{ if(e.key==='Enter') $('cityInput').focus(); });
-  $('cityInput').addEventListener('keydown',e=>{ if(e.key==='Enter') $('oddInput').focus(); });
-  $('oddInput').addEventListener('keydown',e=>{ if(e.key==='Enter') join(); });
+  // equipo de 1 a 3: paso 1 nombres y grupo, paso 2 una tarjeta por integrante
+  let count=2; const team=[0,1,2].map(()=>({name:'',city:'',odd:''}));
+  const clean=v=>v.trim().replace(/\s+/g,' ');
+  const fail=(t,el)=>{ $('joinMsg').textContent=t; if(el) el.focus(); };
+  function step(n){ $('step1').classList.toggle('hidden',n!==1); $('step2').classList.toggle('hidden',n!==2); document.querySelector('#join .garage').classList.toggle('hidden',n!==1); $('joinMsg').textContent=''; }
+  function drawMembers(){
+    document.querySelectorAll('#countSel button').forEach(b=>b.classList.toggle('on',+b.dataset.n===count));
+    $('members').innerHTML=team.slice(0,count).map((m,i)=>`<label class="lbl" for="mem${i}">${count>1?'Nombre del estudiante '+(i+1):'Tu nombre'}</label><input id="mem${i}" data-i="${i}" maxlength="12" autocomplete="off" value="${esc(m.name)}">`).join('');
+  }
+  function drawAbout(){
+    $('about').innerHTML=team.slice(0,count).map((m,i)=>`<label class="lbl" for="odd${i}">Cuéntanos algo de ti, ${esc(m.name)}</label><input id="odd${i}" data-i="${i}" data-k="odd" maxlength="48" autocomplete="off" value="${esc(m.odd)}"><label class="lbl" for="city${i}">¿De dónde eres, ${esc(m.name)}?</label><input id="city${i}" data-i="${i}" data-k="city" maxlength="24" autocomplete="off" value="${esc(m.city)}">`).join('');
+  }
+  $('countSel').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; count=+b.dataset.n; drawMembers(); Sound.sel(); });
+  $('members').addEventListener('input',e=>{ team[+e.target.dataset.i].name=e.target.value; });
+  $('about').addEventListener('input',e=>{ team[+e.target.dataset.i][e.target.dataset.k]=e.target.value; });
+  function next(){
+    for(let i=0;i<count;i++) if(!clean(team[i].name)) return fail('Falta un nombre 🙂',$('mem'+i));
+    if(!clean($('nameInput').value)) return fail('Pónganle nombre al grupo 🙂',$('nameInput'));
+    team.forEach(m=>m.name=clean(m.name)); drawAbout(); step(2); $('odd0').focus();
+  }
+  function onEnter(box,last){ $(box).addEventListener('keydown',e=>{ if(e.key!=='Enter') return; const all=[...$(box).querySelectorAll('input')], i=all.indexOf(e.target); if(all[i+1]) all[i+1].focus(); else last(); }); }
+  onEnter('step1',next); onEnter('step2',()=>join());
+  $('nextBtn').onclick=next;
+  $('stepBack').onclick=()=>step(1);
   $('joinBtn').onclick=join;
+  drawMembers();
   async function join(){
-    const name=$('nameInput').value.trim().replace(/\s+/g,' ');
-    if(!name){ $('joinMsg').textContent='Escribe tu nombre o apodo 🙂'; $('nameInput').focus(); return; }
-    const city=$('cityInput').value.trim().replace(/\s+/g,' '), odd=$('oddInput').value.trim().replace(/\s+/g,' ');
-    if(!city){ $('joinMsg').textContent='Cuéntanos de dónde eres 🙂'; $('cityInput').focus(); return; }
-    if(!odd){ $('joinMsg').textContent='Escribe un dato raro tuyo (para ¿Quién es quién?) 🤫'; $('oddInput').focus(); return; }
+    const name=clean($('nameInput').value);
+    const members=team.slice(0,count).map(m=>({name:clean(m.name),city:clean(m.city),odd:clean(m.odd)}));
+    for(let i=0;i<count;i++){
+      if(!members[i].odd) return fail('Cuéntanos algo de ti, '+members[i].name+' 🙂',$('odd'+i));
+      if(!members[i].city) return fail('¿De dónde eres, '+members[i].name+'? 🙂',$('city'+i));
+    }
+    const city=members[0].city, odd=members[0].odd;
     if(!ROOM){ $('joinMsg').textContent='No hay conexión con la sala.'; return; }
     const act=activePlayers(S).filter(p=>p.id!==myId);
-    // ¿se le cerró la pestaña? mismo nombre + misma ciudad = vuelve a su carro
+    // ¿se le cerró la pestaña? mismo grupo + un mismo dato = vuelve a su carro
     const same=act.find(p=>norm(p.name)===norm(name));
-    if(same && norm(same.odd)===norm(odd)){
+    if(same && (same.members||[same]).some(x=>members.some(m=>norm(x.odd)===norm(m.odd)))){
       myId=same.id; window.__joinedAt=Date.now(); ss('srPid',myId); ss('srRole','player'); myRole='player'; phoneMode(); Wake.on(); Sound.coin(); toast('👋 ¡Bienvenido de vuelta, '+same.name+'!'); showScreen('play'); Player.onState(); return; }
-    if(same){ $('joinMsg').textContent='Ya hay un "'+same.name+'" en la pista. Si eres tú, escribe el mismo dato raro de antes; si no, agrégale tu inicial.'; return; }
+    if(same){ $('joinMsg').textContent='Ya hay un grupo "'+same.name+'". Si son ustedes, escriban lo mismo de antes; si no, cambien el nombre.'; return; }
     if(act.length>=MAX_PLAYERS){ $('joinMsg').textContent='La pista está llena ('+MAX_PLAYERS+' jugadores).'; return; }
     if(takenColors().includes(color)){ $('joinMsg').textContent='Ese vehículo (color + modelo) ya lo tiene alguien. Cambia el color o el modelo.'; refreshTaken(); return; }
     $('joinBtn').disabled=true;
     if(!myId){ myId='p'+Math.random().toString(36).slice(2,10); ss('srPid',myId); }
     const usedLanes=act.map(p=>p.lane); let lane=0; for(let i=0;i<60;i++){ if(!usedLanes.includes(laneFor(i))){ lane=laneFor(i); break; } }
-    await upd({['players.'+myId]:{name,color,model,lane,pos:0,ready:0,res:null,qCount:0,crashes:0,city,odd,streak:0,stats:{},joinedAt:Date.now(),removed:false}});
+    await upd({['players.'+myId]:{name,color,model,lane,pos:0,ready:0,res:null,qCount:0,crashes:0,city,odd,members,streak:0,stats:{},joinedAt:Date.now(),removed:false}});
     $('joinBtn').disabled=false; window.__joinedAt=Date.now();
     ss('srRole','player'); myRole='player'; phoneMode(); Wake.on(); Sound.coin(); showScreen('play'); Player.onState();
   }
@@ -1535,7 +1579,7 @@ const Player = (()=>{
     $('pRank').innerHTML = S.phase==='lobby' ? '—' : `${placeOf(myId)}<small>/${n}</small>`;
     $('pProg').style.width=(100*m.pos/S.trackLen)+'%';
     const ck=m.model+'|'+m.color; if($('wCar').dataset.k!==ck){ $('wCar').dataset.k=ck; $('wCar').innerHTML='<div class="car-in">'+carSVG(m.model,m.color)+'<div class="smoke"><i></i><i></i><i></i><i></i><i></i></div></div>'; }
-    $('lapPill').classList.toggle('hidden', !(inLastLap() && ['go','results','standings','attack'].includes(S.phase)));
+    $('lapPill').classList.toggle('hidden', !(inLastLap() && ['go','results','standings','attack','question'].includes(S.phase)));
   }
   function doneCount(){
     const r=(S.roster||[]).filter(id=>S.players[id]&&!S.players[id].removed);
@@ -2066,14 +2110,14 @@ const Host = (()=>{
     const act=activeIds(s);
     // no se conocen: arranca en la ronda 4 (ya hablaron algunos) y luego cada 3 rondas
     if(act.length<3 || !s.round || s.round<TRIVIA_FROM || (s.round-TRIVIA_FROM)%TRIVIA_EVERY!==0 || s.triviaRound===s.round) return null;
-    const facts=[]; act.forEach(id=>{ const p=P(s,id); if(p.city) facts.push({id,kind:'city',text:p.city}); if(p.odd) facts.push({id,kind:'odd',text:p.odd}); });
-    const f=pickOne(shuffle(facts.filter(x=>!(s.usedTrivia||[]).includes(x.id+x.kind)))); if(!f) return null;
-    const answers= f.kind==='city' ? act.filter(id=>norm(P(s,id).city)===norm(f.text)) : [f.id];
+    const facts=[]; act.forEach(id=>{ const p=P(s,id); (p.members||[p]).forEach((m,i)=>{ if(m.city) facts.push({id,kind:'city',key:id+'city'+i,text:m.city}); if(m.odd) facts.push({id,kind:'odd',key:id+'odd'+i,text:m.odd}); }); });
+    const f=pickOne(shuffle(facts.filter(x=>!(s.usedTrivia||[]).includes(x.key)))); if(!f) return null;
+    const answers= f.kind==='city' ? act.filter(id=>(P(s,id).members||[P(s,id)]).some(m=>norm(m.city)===norm(f.text))) : [f.id];
     const q= f.kind==='city' ? `¿Quién de la pista es de ${f.text}?` : `¿De quién es este dato? «${f.text}»`;
     // solo 4 opciones (entre 24 desconocidos sería pura lotería)
     const right=shuffle(answers.slice()).slice(0,f.kind==='city'?2:1), decoys=shuffle(act.filter(id=>!answers.includes(id))).slice(0,Math.max(0,TRIVIA_OPTS-right.length));
     const opts=shuffle(right.concat(decoys));
-    return {key:f.id+f.kind,q,kind:f.kind,answers,opts,votes:{},stage:'vote'};
+    return {key:f.key,q,kind:f.kind,answers,opts,votes:{},stage:'vote'};
   }
   function revealTrivia(s){
     const tv=s.trivia||{}, o={'trivia.stage':'reveal'}, correct=[];
@@ -2549,7 +2593,6 @@ const Board = (()=>{
           <div><i>🎁</i>Cajas: 🛢️ 🎯 💙 🚀 ⭐ 🔥 · 😤 venganza</div>
           <div><i>🎲</i>Mientras esperan, apuestan quién choca</div>
           <div><i>🎤</i>Momento estelar: pregunta o 2 verdades 1 mentira</div>
-          <div><i>🕵️</i>Desde la ronda ${TRIVIA_FROM}: ¿Quién es quién? (4 opciones)</div>
           <div><i>🏁</i>Gana quien cruce primero la meta · última vuelta: todo vale doble</div>
         </div>
         <button class="btn primary big wide" id="startBtn" ${list.length?'':'disabled'}>🏁 ¡Arrancar carrera!</button>`;
@@ -2582,7 +2625,7 @@ const Board = (()=>{
     }
     return `<div class="row ${rank===1&&p.pos>0?'lead':''}">
       <div class="rk">${lobby?'':rank}</div><div class="mc">${carSVG(p.model,p.color)}</div>
-      <div style="min-width:0"><div class="nm">${esc(p.name)}${sh}${oil}${fire}</div>${lobby?`<div class="mute" style="font-size:13px">${esc(p.city||MODELS[p.model].name)}</div>`:`<div class="bar"><i style="width:${100*p.pos/s.trackLen}%;background:${col}"></i></div>`}</div>
+      <div style="min-width:0"><div class="nm">${esc(p.name)}${sh}${oil}${fire}</div>${lobby?`<div class="mute" style="font-size:13px">${esc(p.members?p.members.map(m=>m.name).join(' · '):p.city||MODELS[p.model].name)}</div>`:`<div class="bar"><i style="width:${100*p.pos/s.trackLen}%;background:${col}"></i></div>`}</div>
       ${lobby?`<button class="x" data-kick="${p.id}" title="Quitar">✕</button>`:st}</div>`;
   }
   const carCard=(id,i)=>{ const p=S.players[id]||{}; return `<div class="ask-car"><div class="ac" style="animation-delay:${i*150}ms">${carSVG(p.model||0,p.color||'red')}</div>${esc(p.name||'')}</div>`; };
