@@ -508,16 +508,21 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 .pw-auto{margin-top:6px;padding:10px 18px;border-radius:999px;background:rgba(46,229,157,.15);color:#2ee59d;font-weight:800;font-size:16px}
 .pw-auto.hidden{display:none}
 #pwDesc{font-size:22px;font-weight:800;color:#fff}
-/* v1.37 · tinta: dos botones totalmente tapados, idénticos */
-.simon .sbtn.inked,.simon.locked .sbtn.inked,.simon .sbtn.inked.lit,.simon .sbtn.inked.bad,.simon .sbtn.inked.hint,.simon .sbtn.inked:active{background:#040307!important;box-shadow:inset 0 0 0 3px #6d4bd0!important;filter:none!important;transform:none!important;animation:none!important;position:relative;overflow:hidden}
+/* v1.41 · tinta: los dos botones quedan bajo un manchón opaco (sin borde ni íconos) */
+.simon .sbtn.inked,.simon.locked .sbtn.inked,.simon .sbtn.inked.lit,.simon .sbtn.inked.bad,.simon .sbtn.inked.hint,.simon .sbtn.inked:active{background:#050409!important;box-shadow:none!important;border-color:transparent!important;filter:none!important;transform:none!important;animation:none!important}
 .simon .sbtn.inked *{visibility:hidden!important}
-.simon .sbtn.inked::before{content:none!important}
-.simon .sbtn.inked::after{content:'🛢️'!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;display:grid!important;place-items:center;font-size:34px;background:none!important;opacity:1!important;animation:none!important;transform:none!important;border:0!important;box-shadow:none!important}
+.simon .sbtn.inked::before,.simon .sbtn.inked::after{content:none!important}
+.ink i.big{border-radius:48% 52% 46% 54%/52% 46% 54% 48%;background:#050409;opacity:1;animation:splat .35s cubic-bezier(.2,1.6,.4,1) backwards}
 .pw-ok{max-width:420px;margin:14px auto 0}
 .pw-ok.hidden{display:none}
 .pw-ok small{display:inline-grid;place-items:center;min-width:30px;height:30px;margin-left:8px;border-radius:50%;background:rgba(0,0,0,.2)}
 /* los botones caben completos también en pantallas bajitas (portátiles) */
 #vSimon .simon{width:min(90vw,560px,max(240px,calc(100vh - 390px)))}
+/* v1.39 · pits y pista */
+.side-h.pista-h{color:#2ee59d}
+.plist:empty{display:none}
+.row.arrive{animation:arrive .8s cubic-bezier(.2,1.4,.4,1)}
+@keyframes arrive{from{transform:translateX(-60px) scale(1.06);opacity:0;background:rgba(46,229,157,.45)}}
 /* v1.35 · pausa antes de la película */
 .cine-intro{position:fixed;inset:0;z-index:64;display:grid;place-items:center;align-content:center;gap:10px;text-align:center;pointer-events:none;background:rgba(6,8,18,.82);animation:fade .25s}
 .cine-intro.hidden{display:none}
@@ -761,7 +766,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 </div>
 <div id="toast" class="toast"></div>
 <button id="soundBtn" class="sound-btn" title="Sonido">🔊</button>
-<div class="ver">Simón Race v1.37 <b id="roomId"></b><br>Arley Calderón · Universidad de La Sabana</div>
+<div class="ver">Simón Race v1.43 <b id="roomId"></b><br>Arley Calderón · Universidad de La Sabana</div>
 
 <script>
 /* ======================================================================
@@ -851,7 +856,7 @@ const MAX_PLAYERS = 30;  // cupo de la pista
 const LANE_ORDER=[5,6,4,7,3,8,2,9,1,10,0,11];
 const laneFor=i=>LANE_ORDER[i%12]+12*Math.floor(i/12); // 12 carriles por fila; jugadores 13+ van en filas escalonadas
 const POWERS = {
-  oil:   {icon:'🛢️', name:'Tinta',          kind:'throw', color:'#8b5cf6', desc:'En la próxima ronda, a los demás se les tapan 2 botones'},
+  oil:   {icon:'🛢️', name:'Tinta',          kind:'throw', color:'#8b5cf6', desc:'En la próxima ronda, a los demás les cae tinta y les tapa 2 botones'},
   shot:  {icon:'🎯', name:'Disparo',        kind:'throw', color:'#ff3b5c', desc:'Elige a quién: no juega la próxima ronda'},
   blue:  {icon:'💙', name:'Caparazón azul', kind:'throw', color:'#3d7bff', desc:'El que va de primero retrocede 3 casillas'},
   rocket:{icon:'🚀', name:'Cohete',         kind:'self',  color:'#ff8a1f', desc:'¡Avanzas 5 casillas más!'},
@@ -1213,6 +1218,13 @@ const Sound = {
     for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);
     const s=this.ctx.createBufferSource(),g=this.ctx.createGain(); s.buffer=b; g.gain.value=v; s.connect(g).connect(this.ctx.destination); s.start(this.ctx.currentTime+w);
   },
+  honk(){ [0,.22].forEach(w=>{ this.tone(440,.16,'square',.09,w); this.tone(554,.16,'square',.07,w); }); }, // aparece el botón
+  engine(){ // arranque duro: giros, prende, ruge y pitazo
+    [0,.12,.24].forEach(w=>{ this.tone(75,.1,'sawtooth',.28,w,55); this.noise(.08,.18,w); });
+    this.noise(.55,.3,.38);
+    this.tone(65,1,'sawtooth',.3,.38,300); this.tone(130,1,'square',.14,.38,600); this.tone(98,.9,'sawtooth',.2,.45,420);
+    this.tone(220,.55,'sawtooth',.2,1.3,80); this.tone(440,.25,'square',.12,1.45); this.tone(554,.25,'square',.1,1.45);
+  },
   inked(){ this.tone(220,.28,'triangle',.12); this.tone(440,.12,'square',.025); },
   simon(i){ this.tone(SIMON[i].f,.28,'triangle',.12); this.tone(SIMON[i].f*2,.12,'square',.025); },
   coin(){ this.tone(988,.07,'square',.06); this.tone(1319,.28,'square',.06,.07); },
@@ -1248,7 +1260,7 @@ const Sound = {
   lastlap(){ [523,659,784,1047,784,1047,1319].forEach((f,i)=>this.tone(f,.12,'square',.06,i*.09)); this.noise(.4,.08,.6); },
   win(){ const n=[[523,.12],[523,.12],[523,.12],[659,.3],[587,.12],[659,.12],[784,.55]]; let t=0; n.forEach(([f,d])=>{this.tone(f,d,'square',.06,t);this.tone(f/2,d,'triangle',.06,t);t+=d+.02;}); }
 };
-Object.keys(Sound).forEach(k=>{ if(typeof Sound[k]!=='function'||['init','tone','noise','simon','inked','ok','crash'].includes(k)) return; const f=Sound[k]; Sound[k]=function(...a){ if(!Sound.player||myRole!=='player') return f.apply(Sound,a); }; });
+Object.keys(Sound).forEach(k=>{ if(typeof Sound[k]!=='function'||['init','tone','noise','simon','inked','ok','crash','honk','engine'].includes(k)) return; const f=Sound[k]; Sound[k]=function(...a){ if(!Sound.player||myRole!=='player') return f.apply(Sound,a); }; });
 document.addEventListener('pointerdown',()=>Sound.init());
 document.addEventListener('keydown',()=>Sound.init());
 $('soundBtn').addEventListener('click',()=>{Sound.muted=!Sound.muted;$('soundBtn').textContent=Sound.muted?'🔇':'🔊';});
@@ -1408,7 +1420,7 @@ function hostBanner(){
   b.style.display=show?'flex':'none';
 }
 function activeIds(s){ return Object.keys(s.players||{}).filter(id=>{const p=s.players[id];return p&&!p.removed;}); }
-// llamado a la pista: cuando el profe toca "Entrar carros" cada uno debe prender motores
+// llamado a la pista: cuando el profe toca "Entrar a pista" cada uno debe prender motores
 const engineOn=(s,p)=>!!(s.gate&&p&&p.eng===s.gate.id);
 function activePlayers(s){ return activeIds(s).map(id=>Object.assign({id},s.players[id])); }
 function ranked(s){
@@ -1671,7 +1683,7 @@ const Player = (()=>{
     else if(vis('engBtn') || (vis('simon')&&$('simon').classList.contains('input')) || (vis('tvmBtns')&&$('tvmBtns').querySelector('button:not(:disabled)')&&!$('tvmBtns').querySelector('.on')) ||
        (vis('vPick')&&$('pickGrid').querySelector('.tg')&&!$('pickGrid').querySelector('.on')) || (ph==='question'&&(S.askIds||[]).includes(myId)&&S.qType==='q')){ c='turn'; t='👉 ¡TE TOCA A TI!'; }
     else if(vis('simon')) t= sim&&sim.done?'✅ LISTO':'🧠 MEMORIZA';
-    else if(vis('vPower')){ c='gift'; t='🎁 TU PREMIO · LÉELO'; }
+    else if(vis('vPower')){ c='gift'; t='🎁 TU PREMIO'; }
     else if(ph==='go'&&(S.down||{})[myId]) t='🎯 ESTA RONDA NO JUEGAS';
     else if(vis('vCrash')){ t='💥 CHOCASTE'; }
     else if(ph==='lobby') t=engineOn(S,me())?'✅ LISTO · YA CASI ARRANCA':'⏳ ESPERA AL PROFE';
@@ -1692,7 +1704,7 @@ const Player = (()=>{
   setInterval(engLabel,250);
   $('engBtn').onclick=async()=>{
     const g=S.gate; if(!g||engWait) return;
-    engWait=g.id; engLabel(); Sound.click(); vibrate(40);
+    engWait=g.id; engLabel(); Sound.init(); Sound.engine(); vibrate([40,60,40,60,250]);
     await upd({['players.'+myId+'.eng']:g.id}); // solo se confirma cuando la sala lo recibió
     engWait=0; onState();
   };
@@ -1714,7 +1726,7 @@ const Player = (()=>{
     $('engBtn').classList.toggle('hidden',!call);
     $('vWait').classList.toggle('lobby', ph==='lobby'||ph==='countdown');
     $('vWait').classList.toggle('enter', on && (ph==='lobby'||ph==='countdown')); $('vWait').classList.toggle('launch', ph==='countdown' && !on);
-    if(call){ setView('vWait'); if(engSeen.id!==g.id+'|'+g.until){ engSeen={id:g.id+'|'+g.until,t:Date.now()}; vibrate([80,60,80]); document.querySelector('.p-main').scrollTop=0; }
+    if(call){ setView('vWait'); if(engSeen.id!==g.id+'|'+g.until){ engSeen={id:g.id+'|'+g.until,t:Date.now()}; Sound.honk(); vibrate([80,60,80]); document.querySelector('.p-main').scrollTop=0; }
       head('¡A la pista!','🔥 ¡Prende motores!',g.stage==='wait'?'Tócalo para salir a la pista':'¡Todavía puedes! Tócalo antes de que arranque'); engLabel(); }
     else if(ph==='lobby' && on){ setView('vWait'); head('En la pista','✅ ¡Ya estás en la carrera!','Busca tu carro en el proyector 👀'); }
     else if(ph==='lobby'){ setView('vWait'); head('Sala de espera','¡Estás dentro! 🏎️','Mientras arranca, lee cómo se juega 👇'); }
@@ -1770,7 +1782,7 @@ const Player = (()=>{
 
   /* ---------- tinta en pantalla ---------- */
   const inked=new Set();
-  function clearInk(){ inked.forEach(i=>btns[i].classList.remove('inked')); inked.clear(); $('inkMsg').classList.add('hidden'); }
+  function clearInk(){ inked.forEach(i=>btns[i].classList.remove('inked')); inked.clear(); $('ink').classList.remove('on'); $('ink').innerHTML=''; $('inkMsg').classList.add('hidden'); }
   // los dos tapados suenan idéntico: no se sabe cuál fue
   const tone=i=>inked.has(i)?Sound.inked():Sound.simon(i);
   function applyInk(){
@@ -1778,10 +1790,18 @@ const Player = (()=>{
     const m=me(); const oilers=(S.oil||[]).filter(id=>id!==myId && S.players[id]);
     if(!oilers.length) return;
     if((m.shield||0)>=S.round){ $('inkMsg').textContent='⭐ Tu estrellita te protegió de la tinta'; $('inkMsg').classList.remove('hidden'); return; }
-    $('inkMsg').textContent=`🛢️ ¡${oilers.map(id=>S.players[id].name).join(' y ')} tapó 2 botones! Suenan igual 😈`; $('inkMsg').classList.remove('hidden');
+    $('inkMsg').textContent=`🛢️ ${oilers.map(id=>S.players[id].name).join(' y ')} te envió tinta`; $('inkMsg').classList.remove('hidden');
     const pick=shuffle([...new Set(S.sequence||[])]).slice(0,2);
     for(const i of shuffle(btns.map((_,i)=>i))){ if(pick.length>=2) break; if(!pick.includes(i)) pick.push(i); }
     pick.forEach(i=>{ inked.add(i); btns[i].classList.add('inked'); });
+    // manchas por todo el juego + dos manchones oscuros justo encima de los botones tapados
+    const spots=shuffle([[28,30],[70,24],[50,55],[22,78],[76,72],[46,20],[60,86]]).slice(0,3+oilers.length*2);
+    let html=spots.map(([x,y],i)=>{ const w=22+rnd(14), h=w*(.75+Math.random()*.4); return `<i style="left:${x+rnd(10)-5}%;top:${y+rnd(10)-5}%;width:${w}%;height:${h}%;animation-delay:${i*90}ms,${-rnd(2800)}ms"></i>`; }).join('');
+    $('ink').classList.add('on');
+    const ir=$('ink').getBoundingClientRect();
+    if(ir.width) html+=pick.map(i=>{ const r=btns[i].getBoundingClientRect();
+      return `<i class="big" style="left:${(r.left+r.width/2-ir.left)/ir.width*100}%;top:${(r.top+r.height/2-ir.top)/ir.height*100}%;width:${r.width*1.38/ir.width*100}%;height:${r.height*1.38/ir.height*100}%"></i>`; }).join('');
+    $('ink').innerHTML=html;
     vibrate([60,40,60]); Sound.splat();
   }
 
@@ -1796,7 +1816,7 @@ const Player = (()=>{
     $('tFill').style.transition='none'; $('tFill').style.transform='scaleX(1)';
     dots(seq.length,0,0);
     const lap=inLastLap();
-    head(`Ronda ${S.round} · ${seq.length} colores`, lap&&S.round===S.lastLapStart?'🏁 ¡ÚLTIMA VUELTA!':'👀 ¡Atención!', lap?'Todo vale doble · memoriza…':'Memoriza la secuencia…');
+    head(`Ronda ${S.round} · ${seq.length} colores`, lap&&S.round===S.lastLapStart?'🏁 ¡ÚLTIMA VUELTA!':'👀 ¡Atención!', lap?'Todo vale doble':'');
     Sound.alert(); vibrate(lap?[100,60,100,60,200]:80); applyInk();
     await sleep(LEAD_MS); if(my!==token) return;
     $('pTitle').textContent='Memoriza';
@@ -1809,7 +1829,7 @@ const Player = (()=>{
     sim.inputStart=performance.now();
     $('simon').classList.remove('locked'); $('simon').classList.add('input');
     dots(seq.length,0,0);
-    head(`Ronda ${S.round} · tu turno`,'¡Repítela!','Repite los colores en el mismo orden. ¡El más rápido gana NITRO!');
+    head(`Ronda ${S.round} · tu turno`,'¡Repítela!','');
     requestAnimationFrame(()=>{ $('tFill').style.transition=`transform ${inputMs}ms linear`; $('tFill').style.transform='scaleX(0)'; });
     sim.to=setTimeout(()=>finish(false,true),inputMs);
   }
@@ -1919,29 +1939,11 @@ const Player = (()=>{
 
   /* ---------- posiciones ---------- */
   function showResult(){
-    const lr=S.lastResults||{}; const mv=lr.moves&&lr.moves[myId]; const m=me();
-    setView('vResult');
-    const before=(lr.before||{})[myId]; const d= before==null?0:m.pos-before;
-    const r0=(lr.rank0||[]).indexOf(myId), r1=(lr.rank1||[]).indexOf(myId);
-    $('rDelta').className='big-delta '+(d>0?'ok':d<0?'bad':'');
-    $('rDelta').textContent= d>0?'+'+d : d<0? String(d) : (mv&&!mv.ok?'💥':'0');
-    let chips='';
-    if(mv){
-      if(mv.ok){ chips+=`<span class="chip g">✓ Correcto +${MOVE*(mv.mult||1)}</span>`; if(mv.fast) chips+=`<span class="chip c">⚡ NITRO +${NITRO*(mv.mult||1)}</span>`; if(mv.fire) chips+=`<span class="chip y">🔥 Racha ${mv.streak} · +${mv.mult||1}</span>`; }
-      else chips+=`<span class="chip r">💥 Te estrellaste · no avanzas</span>`;
-      if((mv.mult||1)>1) chips+=`<span class="chip r">🏁 Última vuelta ×2</span>`;
-    } else chips+= (S.down||{})[myId] ? `<span class="chip r">🎯 No jugaste: te disparó ${nameOf(S.down[myId])}</span>` : `<span class="chip">⏰ No alcanzaste a responder</span>`;
-    (lr.scenes||[]).filter(sc=>sc.type==='prize'&&sc.id===myId).forEach(sc=>{
-      const P=POWERS[sc.power];
-      chips+= sc.power==='turbo'?`<span class="chip c">🔥 Turbo +${TURBO}</span>` : sc.power==='rocket'?`<span class="chip y">🚀 Cohete +${ROCKET}</span>` :
-        sc.power==='star'?`<span class="chip y">⭐ Eres invencible</span>` : sc.power==='shot'?`<span class="chip r">🎯 ${nameOf(sc.target)} no juega la próxima ronda</span>` : `<span class="chip">${P.icon} ${P.name} listo para la próxima</span>`;
-    });
-    (lr.scenes||[]).filter(sc=>sc.type==='revenge'&&sc.id===myId).forEach(sc=> chips+=`<span class="chip r">😤 Venganza lista contra ${nameOf(sc.target)}</span>`);
-    const bt=(lr.bets||{})[myId]; if(bt) chips+= bt.won?`<span class="chip g">🎲 ¡Ganaste la apuesta! +1</span>`:`<span class="chip">🎲 ${nameOf(bt.target)} no chocó</span>`;
-    if(r0>=0&&r1>=0&&r0!==r1) chips+= r1<r0?`<span class="chip g">▲ Subiste ${r0-r1}</span>`:`<span class="chip r">▼ Bajaste ${r1-r0}</span>`;
-    $('rChips').innerHTML=chips;
-    const ask=(S.askNext||[]).includes(myId);
-    head('Posiciones · ronda '+S.round, `Vas de #${placeOf(myId)}`, ask?'🎤 ¡Prepárate, se viene tu momento estelar!':'Mira el proyector 👀');
+    const lr=S.lastResults||{}, mv=lr.moves&&lr.moves[myId], m=me(), down=(S.down||{})[myId];
+    setView('vResult'); $('rDelta').textContent=''; $('rChips').innerHTML='';
+    const before=(lr.before||{})[myId], d=before==null?0:m.pos-before;
+    const t= down?`🎯 Te disparó ${nameOf(down)}` : !mv?'⏰ No alcanzaste' : !mv.ok?'💥 Te estrellaste' : `✅ +${d}`;
+    head('Ronda '+S.round, t, `Vas de #${placeOf(myId)}`);
   }
 
   /* ---------- momento estelar ---------- */
@@ -1961,7 +1963,7 @@ const Player = (()=>{
     if(qt==='tvm'){
       const who=nameOf(ids[0]);
       if(isMe){
-        head('🎤 Momento estelar','🤥 Dos verdades y una mentira', tv.stage==='reveal'?'¡Revelado en el proyector!':'🙋 Levanta la mano y di 3 cosas de ti en voz alta (1, 2 y 3). Marca en secreto cuál es la mentira:');
+        head('🎤 Momento estelar','🤥 Dos verdades y una mentira', tv.stage==='reveal'?'¡Revelado en el proyector!':'Di 3 cosas de ti y marca cuál es la mentira:');
         tvmButtons(tv.lie, n=>upd({'tvm.lie':n}), tv.stage==='reveal', '🤫 Mi mentira es la…');
       } else if(tv.stage==='tell'){ head('🎤 Momento estelar',`🤥 Escucha a ${who}`,'Dirá 3 cosas. Cuando el profe abra la votación, elige cuál es la mentira.'); }
       else if(tv.stage==='vote'){ const my=(tv.votes||{})[myId]; head('🗳️ ¡Vota!',`¿Cuál es la mentira de ${who}?`, my?'Voto enviado ✓ (puedes cambiarlo)':'Si aciertas ganas +1');
@@ -1969,11 +1971,8 @@ const Player = (()=>{
       else { const my=(tv.votes||{})[myId]; head('👀 Revelado', my==null?`La mentira era la ${tv.lie||'?'}`: my===tv.lie?'✅ ¡Le descubriste la mentira! +1':`❌ ¡${who} te engañó!`, `La mentira era la número ${tv.lie||'?'}`); }
       return;
     }
-    const reto=qt==='reto';
-    if(isMe){
-      const others=ids.filter(i=>i!==myId);
-      head(S.askLeader?'👑 Pregunta para el líder':'🎤 Momento estelar', reto?'🎭 ¡Te toca un reto!':'🙋 Levanta la mano y responde', others.length?`En voz alta · lo mismo para ti y para ${namesOf(others)}`:'En voz alta · todo el salón te escucha.');
-    } else head(reto?'🎭 Reto':'🎤 Momento estelar',`Escucha a ${namesOf(ids)} 👂`,'');
+    if(isMe) head(S.askLeader?'👑 Pregunta para el líder':'🎤 Momento estelar','','');
+    else head('🎤 Momento estelar',`Escucha a ${namesOf(ids)} 👂`,'');
   }
 
   /* ---------- ¿Quién es quién? ---------- */
@@ -2077,9 +2076,11 @@ const Host = (()=>{
   const P=(s,id)=>s.players[id];
   function goObj(s){
     const round=(s.round||0)+1;
-    /* Dificultad progresiva (sube cada 2 rondas, con techo para que no sea imposible):
-       r1-2: 3 pasos / 4 botones · r5-6: 5 pasos / 6 botones · r9-10: 7 pasos / 8 botones · r13+: 8 pasos / 9 botones; la velocidad sube hasta 520 ms */
-    const lvl=Math.floor((round-1)/2), seqLen=Math.min(8,3+lvl), poolN=Math.min(9,4+lvl), stepMs=Math.max(520,820-round*25), inputMs=3800+seqLen*1050;
+    /* Dificultad suave y con techo (es para conocerse, no para sacar gente):
+       r1-3: 3 colores · r4-8: 4 · r9 en adelante: 5 (máximo).
+       Se mezclan 4 botones, luego 5 y máximo 6; la velocidad casi no cambia. */
+    const seqLen= round<=3?3 : round<=8?4 : 5, poolN= round<=5?4 : round<=10?5 : 6;
+    const stepMs=Math.max(680,820-round*12), inputMs=4500+seqLen*1200;
     const pool=shuffle([0,1,2,3,4,5,6,7,8]).slice(0,poolN);
     const seq=[]; for(let i=0;i<seqLen;i++){ let v; do{v=pool[rnd(poolN)];}while(i>0&&v===seq[i-1]&&Math.random()<.8); seq.push(v); }
     let lastLapStart=s.lastLapStart||0;
@@ -2248,6 +2249,7 @@ const Host = (()=>{
       if(!a.revenge) o[`players.${t}.revenge`]=a.by; // la venganza no genera otra venganza
       log.push({type:a.type,by:a.by,target:t,from,to,taunt:a.taunt,revenge:!!a.revenge});
     });
+    if(!log.some(e=>e.type!=='oil')){ upd(Object.assign(goObj(s),{pending:[]})); return; }
     Object.keys(stats).forEach(id=>o[`players.${id}.stats`]=stats[id]);
     Object.assign(o,{phase:'attack',hurt,down:{},attackLog:log,attackId:(s.attackId||0)+1,pending:[],askIds:[],question:'',trivia:null,tvm:null,deadlineAt:Clock.now()+atkDuration(log)});
     upd(o);
@@ -2419,6 +2421,7 @@ const Track = (()=>{
   }
 
   /* --------- sincronizar con el estado --------- */
+  let revAt=0, pitCam=false;
   function tweenTo(c,target,dur){ c.anim={from:c.s,to:target,t0:performance.now(),dur:dur||800,trail:'smoke'}; }
   function sync(s){
     const lenChanged=trackLen!==s.trackLen; trackLen=s.trackLen; if(lenChanged && cv) drawBg();
@@ -2426,13 +2429,17 @@ const Track = (()=>{
     const ids=activeIds(s).filter(id=>s.phase!=='lobby'||engineOn(s,s.players[id]));
     shields={}; ids.forEach(id=>{ const v=s.players[id].shield||0; if(v>=Math.max(1,s.round) && !(s.phase==='results'&&v>s.round)) shields[id]=1; });
     Object.keys(cars).forEach(id=>{ if(!ids.includes(id)) delete cars[id]; });
+    // mientras entran a la pista, la cámara se acerca a la salida
+    if(s.phase==='lobby' && s.gate){ pitCam=true; camFollow=null; camT={x:XL,y:ROWS[0],z:2.1}; } else if(pitCam){ pitCam=false; wide(); }
     const lr=s.lastResults, now=performance.now();
     const newRes= lr && lr.goId!==animGo && ['results','standings','question','finished','attack'].includes(s.phase);
     const newAtk= s.phase==='attack' && s.attackId!==animAtk;
     ids.forEach(id=>{
       const p=s.players[id];
       let c=cars[id];
-      if(!c){ c=cars[id]={s:carS(p.pos),lane:p.lane,laneT:p.lane,spin:0,anim:null,crash:null}; if(inited&&s.phase==='lobby'){ c.s=-LEAD+10; tweenTo(c,carS(p.pos),1300); Sound.move(); } }
+      if(!c){ c=cars[id]={s:carS(p.pos),lane:p.lane,laneT:p.lane,spin:0,anim:null,crash:null}; if(inited&&s.phase==='lobby'){ c.s=-LEAD+10; tweenTo(c,carS(p.pos),1500); c.arrive=performance.now();
+        if(performance.now()-revAt>500){ revAt=performance.now(); Sound.engine(); shake(350); }
+        const q=pose(c.s,p.lane); burst(q.x,q.y,colorOf(p.color),18,3); } }
       c.model=p.model; c.color=p.color; c.name=p.name; c.laneT=p.lane; c.fire=(p.streak||0)>=STREAK_AT && s.phase!=='results';
       if(!cine && !newRes && !newAtk && !c.anim && Math.abs(c.s-carS(p.pos))>.5) tweenTo(c,carS(p.pos),800);
     });
@@ -2487,7 +2494,7 @@ const Track = (()=>{
     let o=$('cineIntro');
     if(!o){ o=document.createElement('div'); o.id='cineIntro'; o.className='cine-intro hidden'; document.body.appendChild(o); }
     o.classList.toggle('hidden',txt==null); if(txt==null) return;
-    o.innerHTML= txt==='👀' ? '<div class="ci-eye">👀</div><div class="ci-t">¡Todos a mirar la pantalla!</div>' : `<div class="ci-n">${txt}</div><div class="ci-t">¿Quién avanzó?</div>`;
+    o.innerHTML= txt==='👀' ? '<div class="ci-eye">👀</div>' : `<div class="ci-n">${txt}</div><div class="ci-t">¿Quién avanzó?</div>`;
   }
   function finalSnap(){ activeIds(S).forEach(id=>{ const c=cars[id]; if(c && Math.abs(c.s-carS(S.players[id].pos))>.5) tweenTo(c,carS(S.players[id].pos),600); }); }
   function playAttack(log,now){
@@ -2499,8 +2506,6 @@ const Track = (()=>{
     // todos disparan a la vez
     at(ATK.intro,()=>{
       hits.forEach(e=>{ const a=cars[e.by], b=cars[e.target]; if(a&&b) projs.push({a,b,t0:performance.now(),dur:ATK.fly-50,blue:isBlue(e)}); }); if(hits.length) Sound.shoot();
-      log.filter(e=>e.type==='oil').forEach(e=>{ const c=cars[e.by]; if(!c) return; const p=pose(c.s,c.lane); mark(e.by,'🛢️','#c4b5fd',1600); Sound.splat();
-        for(let j=0;j<14;j++){ const a=Math.random()*7,vv=1.5+Math.random()*4; parts.push({x:p.x,y:p.y,vx:Math.cos(a)*vv,vy:Math.sin(a)*vv,life:0,max:90,r:5+Math.random()*7,type:'oil'}); } });
       const tn=hits.filter(e=>e.taunt); if(tn.length){ const e=pickOne(tn); bubble(e.by,e.taunt); }
     });
     // todos los golpes llegan a la vez (si a alguien le pegan varios, se suma)
@@ -2581,6 +2586,12 @@ const Track = (()=>{
       ctx.fillStyle=colorOf(c.color); ctx.fillRect(x-w/2+3,y-4,2.5,8);
       ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(nmT,x+2,y+1);
     });
+    // recién llegado a la pista
+    list.filter(([id,c])=>c.arrive && now-c.arrive<1800).forEach(([id,c],i)=>{ const p=pose(c.s,c.lane), t=(now-c.arrive)/1800, txt='🔥 '+(c.name||'').slice(0,10);
+      ctx.save(); ctx.globalAlpha=t<.8?1:(1-t)/.2; ctx.strokeStyle=colorOf(c.color); ctx.lineWidth=3; ctx.beginPath(); ctx.arc(p.x,p.y,20+26*((t*3)%1),0,7); ctx.stroke();
+      ctx.font='900 16px Outfit, system-ui, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      const w=ctx.measureText(txt).width+18, y=p.y-34-(i%4)*26; ctx.fillStyle=colorOf(c.color); ctx.beginPath(); ctx.roundRect(p.x-w/2,y-12,w,24,12); ctx.fill();
+      ctx.lineWidth=3; ctx.strokeStyle='rgba(0,0,0,.7)'; ctx.strokeText(txt,p.x,y+1); ctx.fillStyle='#fff'; ctx.fillText(txt,p.x,y+1); ctx.restore(); });
     // carros averiados: aro rojo y letrero grande para que se vea desde el fondo del salón
     list.filter(([id,c])=>c.broken).forEach(([id,c],i)=>{ const p=pose(c.s,c.lane), pul=1+.12*Math.sin(now/160), txt='🔧 '+(c.name||'').slice(0,10)+' AVERIADO';
       ctx.save(); ctx.strokeStyle='#ff3b5c'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(p.x,p.y,27*pul,0,7); ctx.stroke();
@@ -2650,7 +2661,7 @@ const Board = (()=>{
       case 'go': {
         const el=now-s.goStartAt, show=LEAD_MS+s.seqLen*s.stepMs;
         const a=(s.roster||[]).filter(id=>{const p=s.players[id];return p&&p.res&&p.res.go===s.goId;}).length;
-        const dn=Object.keys(s.down||{}), oil=((s.oil||[]).length?` · 🛢️ tinta de ${esc(names(s.oil))}`:'')+(dn.length?` · 🔧 ${dn.length}`:'');
+        const dn=Object.keys(s.down||{}), oil=dn.length?` · 🔧 ${dn.length}`:'';
         return el<show ? [`${lap}Ronda ${s.round} · 👀 Memoricen`,`<b>${s.seqLen}</b> colores${oil}`] : [`${lap}Ronda ${s.round} · ¡Repitan!`,`listos <b>${a}/${(s.roster||[]).length}</b> · <b>${secs}s</b>${oil}`];
       }
       case 'results': return [`🎬 ${lap}Ronda ${s.round}`,''];
@@ -2689,11 +2700,13 @@ const Board = (()=>{
   function renderSide(){
     const s=S, list=ranked(s);
     if(s.phase==='lobby'){
-      const g=s.gate, on=list.filter(p=>engineOn(s,p)).length, miss=g?list.filter(p=>!engineOn(s,p)).map(p=>p.name):[];
+      const g=s.gate, on=list.filter(p=>engineOn(s,p)).length, miss=g?list.filter(p=>!engineOn(s,p)):[];
       $('bSide').innerHTML=`
-        <div class="lobby-hint">${!g?'🔗 Abran <b>este mismo enlace</b>, entren a <b>START → JUGADOR</b> y armen su carro.':g.stage==='wait'?'🔑 Toquen <b>Prender motores</b> en su pantalla.':miss.length?`⏳ Faltan: <b>${esc(miss.join(', '))}</b><br>Toquen <b>Prender motores</b> antes de arrancar.`:'✅ ¡Todos en la pista!'}</div>
-        <div class="side-h"><span>Pilotos</span><span>${list.length}/${MAX_PLAYERS}</span></div>
-        <div class="plist">${list.length? list.map(p=>row(p,'',true)).join('') : '<div class="empty">Aún no hay nadie en la sala…</div>'}</div>
+        <div class="lobby-hint">${!g?'🔗 Abran <b>este mismo enlace</b>, entren a <b>START → JUGADOR</b> y armen su carro.':g.stage==='wait'?'🔑 Toquen <b>Prender motores</b> en su pantalla.':miss.length?`⏳ Los de <b>pits</b> aún pueden tocar <b>Prender motores</b>.`:'✅ ¡Todos en la pista!'}</div>
+        ${g?`<div class="side-h pista-h"><span>🏁 En pista</span><span>${on}</span></div>
+        <div class="plist pista">${on? list.filter(p=>engineOn(s,p)).map(p=>row(p,'',true)).join('') : '<div class="empty">Aún no llega nadie…</div>'}</div>`:''}
+        <div class="side-h"><span>🔧 En pits</span><span>${list.length-on}</span></div>
+        <div class="plist">${!list.length? '<div class="empty">Aún no hay nadie en la sala…</div>' : list.filter(p=>!engineOn(s,p)).map(p=>row(p,'',true)).join('')}</div>
         ${g?'':`<div class="rules">
           <div class="side-h"><span>¿Cómo se juega?</span></div>
           <div><i>🧠</i><span>Repitan los colores: <b>+3</b></span></div>
@@ -2703,7 +2716,7 @@ const Board = (()=>{
           <div><i>🏁</i><span>Gana el primero en llegar a la meta</span></div>
         </div>`}
         <div class="side-acts">
-          <button class="btn go big wide" id="callBtn" ${list.length&&!(g&&g.stage==='wait')?'':'disabled'}>${!g?'🚗 Entrar carros':g.stage==='wait'?'⏳ Prendiendo motores…':'🔁 Llamar otra vez'}</button>
+          <button class="btn go big wide" id="callBtn" ${list.length&&!(g&&g.stage==='wait')?'':'disabled'}>${!g?'🚗 Entrar a pista':g.stage==='wait'?'⏳ Prendiendo motores…':'🔁 Llamar otra vez'}</button>
           <button class="btn primary big wide" id="startBtn" ${g&&g.stage==='ready'&&on?'':'disabled'}>🏁 Iniciar carrera</button>
         </div>`;
       { const bs=$('bSide'), ru=bs.querySelector('.rules'); if(ru && bs.scrollHeight>bs.clientHeight+2) ru.remove(); } // si no caben completas, no se muestran cortadas
@@ -2726,10 +2739,13 @@ const Board = (()=>{
     { const n=list.length; $('bSide').classList.toggle('many',n>12); $('bSide').classList.toggle('dense',n>18); }
     $('bSide').querySelectorAll('[data-kick]').forEach(b=>armDouble(b,'✕','¿Quitar?',()=>upd({['players.'+b.dataset.kick+'.removed']:true})));
   }
+  const pistaAt={};
   function row(p,rank,lobby){
-    const s=S, col=colorOf(p.color), sh=(p.shield||0)>=Math.max(1,s.round)?' ⭐':'', oil=(s.phase==='go'&&(s.oil||[]).includes(p.id))?' 🛢️':'', fire=(p.streak||0)>=STREAK_AT?` 🔥${p.streak}`:'';
+    const s=S, col=colorOf(p.color), sh=(p.shield||0)>=Math.max(1,s.round)?' ⭐':'', oil='', fire=(p.streak||0)>=STREAK_AT?` 🔥${p.streak}`:'';
     let st='';
-    if(lobby && s.gate) st=engineOn(s,p)?'<span class="st done">🔥 listo</span>':'<span class="st wait">…</span>';
+    let arr=false;
+    if(lobby && s.gate){ const on=engineOn(s,p); st=on?'<span class="st done">🔥</span>':'<span class="st wait">…</span>';
+      if(on){ const k=s.gate.id+p.id; if(!pistaAt[k]) pistaAt[k]=Date.now(); arr=Date.now()-pistaAt[k]<900; } }
     if(!lobby){
       if(s.phase==='go' && (s.down||{})[p.id]) st='<span class="st wait">🔧 no juega</span>';
       else if(s.phase==='go' && (s.roster||[]).includes(p.id)) st= (p.res&&p.res.go===s.goId)?'<span class="st done">✓ listo</span>':'<span class="st wait">…</span>';
@@ -2737,7 +2753,7 @@ const Board = (()=>{
       else if(s.phase==='attack') st='<span class="st wait">⚔️</span>';
       else st=`<span class="st wait">${p.pos}/${s.trackLen}</span>`;
     }
-    return `<div class="row ${rank===1&&p.pos>0?'lead':''}">
+    return `<div class="row ${rank===1&&p.pos>0?'lead':''}${arr?' arrive':''}">
       <div class="rk">${lobby?'':rank}</div><div class="mc">${carSVG(p.model,p.color)}</div>
       <div style="min-width:0"><div class="nm">${esc(p.name)}${sh}${oil}${fire}</div>${lobby?`<div class="mute" style="font-size:13px">${esc(p.members?p.members.map(m=>m.name).join(' · '):p.city||MODELS[p.model].name)}</div>`:`<div class="bar"><i style="width:${100*p.pos/s.trackLen}%;background:${col}"></i></div>`}</div>
       ${lobby&&!(s.gate&&s.gate.stage==='wait')?`<button class="x" data-kick="${p.id}" title="Quitar">✕</button>`:st}</div>`;
