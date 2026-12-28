@@ -246,7 +246,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:12px;background:rgba(0,0,0,.3)}
 .seg button{padding:9px 4px;border-radius:9px;font-weight:700;font-size:14px;color:var(--mute)}
 .seg button.on{background:var(--card2);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
-.rules{display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:600;color:#c8cee0}
+.rules{display:flex;flex-direction:column;flex-shrink:0;gap:10px;margin-top:4px;padding-top:12px;border-top:1px solid var(--line);font-size:16px;line-height:1.3;font-weight:600;color:#c8cee0}
 .rules div{display:flex;gap:9px;align-items:center}
 .rules i{font-style:normal;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--card2);flex:none}
 .empty{color:var(--mute);text-align:center;padding:18px 6px;font-weight:600}
@@ -273,6 +273,13 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 .q-who{font-size:clamp(22px,2.6vw,34px);font-weight:800;color:var(--mute)}
 .q-who b{color:var(--ink)}
 .q-text{font-size:clamp(30px,4.4vw,62px);font-weight:900;line-height:1.1;letter-spacing:-1px;margin:16px 0 10px}
+#qOv .q-badge{display:block;transform:none;animation:none;background:none;box-shadow:none;padding:0;color:#ffd23f;font-size:clamp(18px,1.8vw,26px);letter-spacing:.5px}
+#qOv .q-who:empty,#qOv .q-also:empty{display:none}
+#qOv .ask-cars{gap:12px;margin:18px 0 0}
+#qOv .ask-car{flex-direction:row;gap:12px;padding:8px 18px 8px 12px;border-radius:16px;background:rgba(255,255,255,.07);font-size:clamp(18px,1.7vw,24px);text-align:left;line-height:1.15}
+#qOv .ask-car .ac{width:64px;animation:none;filter:none}
+#qOv .ask-car small{display:block;font-size:.68em;font-weight:600;color:var(--mute)}
+#qOv .q-text{margin:36px 0 30px}
 .q-also{color:var(--mute);font-weight:600;min-height:22px;font-size:16px}
 .q-actions{display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap}
 .win-title{font-size:clamp(40px,6vw,78px);font-weight:900;letter-spacing:-2px}
@@ -493,6 +500,22 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 @media (prefers-reduced-motion:reduce){#finOv *{animation:none!important}}
 #vWait.lobby .wait-car{width:min(38vw,150px)!important;height:auto!important;max-height:84px;margin:-4px auto 2px}
 #vWait.lobby .wait-car svg{width:100%;height:auto;max-height:84px}
+/* v1.30 · franja de turno */
+.cue{flex:none;margin:8px 16px 4px;padding:10px 14px;border-radius:14px;text-align:center;font-weight:900;font-size:17px;letter-spacing:1px;background:rgba(255,255,255,.07);color:#aeb6cc}
+.cue.turn{background:linear-gradient(135deg,#1fd18a,#2de2e6);color:#05221a}
+.cue.gift{background:rgba(255,210,63,.16);color:#ffd23f}
+@media (min-width:860px){.cue{width:min(608px,calc(100% - 32px));margin:8px auto 4px}}
+.pw-auto{margin-top:6px;padding:10px 18px;border-radius:999px;background:rgba(46,229,157,.15);color:#2ee59d;font-weight:800;font-size:16px}
+.pw-auto.hidden{display:none}
+#pwDesc{font-size:22px;font-weight:800;color:#fff}
+/* v1.28 · prender motores */
+.eng-btn{width:100%;max-width:460px;margin:14px auto;padding:26px 20px;font-size:26px;font-weight:900;border-radius:22px;animation:engp .7s ease-in-out infinite alternate}
+.eng-btn b{display:inline-grid;place-items:center;min-width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.2)}
+.eng-btn.hidden{display:none}
+@keyframes engp{to{box-shadow:0 0 0 12px rgba(46,229,157,.22),0 0 40px rgba(45,226,230,.6)}}
+#vWait.lobby.enter .wait-car{animation:launch 1.2s cubic-bezier(.55,0,.9,.35) forwards}
+#vWait.lobby.enter .smoke i{animation-duration:.45s}
+.side-acts{position:sticky;bottom:-16px;display:flex;flex-direction:column;gap:10px;margin:auto -16px -16px;padding:12px 16px 16px;background:#10131c;flex-shrink:0}
 /* v1.19 · carro encendido en la sala de espera y arrancón */
 .wait-car .car-in{position:relative}
 .wait-car .smoke{display:none}
@@ -587,6 +610,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
     <button class="icon-btn sm" id="pLeave" title="Salir de la carrera">⏻</button>
   </header>
   <div class="p-prog"><div class="p-prog-fill" id="pProg"></div><span class="p-flag">🏁</span></div>
+  <div class="cue" id="cue"></div>
   <main class="p-main">
     <div class="lap-pill hidden" id="lapPill">🏁 ÚLTIMA VUELTA · ¡acá todo vale el doble!</div>
     <div class="p-phase" id="pPhase"></div>
@@ -595,11 +619,12 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 
     <div class="v" id="vWait">
       <div class="wait-car" id="wCar"></div>
+      <button type="button" class="btn go eng-btn hidden" id="engBtn"></button>
       <div class="howto" id="howto">
         <div class="ht-goal">🏁 <b>Gana el primero que cruce la meta</b></div>
         <div class="ht-it"><b>1</b><span><u>Simón dice</u><em>Mira los colores en el proyector.</em><em>Repítelos aquí en el mismo orden.</em></span></div>
         <div class="ht-it"><b>2</b><span><u>Avanzas</u><em>Aciertas: <span class="g">+3</span></em><em>El más rápido: <span class="c">⚡ +1</span></em><em>3 seguidas: <span class="y">🔥 +1</span></em><em>Fallas: te estrellas, no avanzas.</em></span></div>
-        <div class="ht-it"><b>3</b><span><u>Caja de premio 🎁</u><em>🛢️ Tinta: mancha el Simón de todos</em><em>🎯 Disparo: −2 a quien elijas</em><em>💙 Caparazón: −3 al primero</em><em>🚀 Cohete: +5 si vas de último</em><em>⭐ Estrellita: nada te afecta</em><em>🔥 Turbo: +6</em><em>😤 Si te atacan: venganza</em></span></div>
+        <div class="ht-it"><b>3</b><span><u>Caja de premio 🎁</u><em>Se activa sola, no tocas nada:</em><em>🔥 Turbo: +6</em><em>🚀 Cohete: +5</em><em>⭐ Estrellita: nadie te ataca</em><em>🛢️ Tinta: mancha a los demás</em><em>💙 Caparazón: −3 al primero</em><em>🎯 Disparo: tú eliges a quién, −2</em></span></div>
         <div class="ht-it"><b>4</b><span><u>Momento estelar 🎤</u><em>Los que van de últimos responden unas preguntas.</em></span></div>
         <div class="ht-tip">⚠️ No cierres esta página mientras juegas</div>
       </div>
@@ -620,7 +645,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
       <div class="pw-name" id="pwName"></div>
       <div class="pw-desc" id="pwDesc"></div>
       <div class="targets" id="targets"></div>
-      <button class="btn primary big wide hidden" id="useBtn"></button>
+      <div class="pw-auto hidden" id="pwAuto">✓ Ya se activó solo</div>
     </div>
 
     <div class="v" id="vPick">
@@ -637,8 +662,6 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
     <div class="v" id="vQuestion">
       <div class="qcard" id="pQ"></div>
       <div class="tvm-btns hidden" id="tvmBtns"></div>
-      <button class="btn big wide hidden" id="swapBtn">🔄 Otra pregunta</button>
-      <button class="btn big wide hidden" id="passBtn">🃏 Usar mi comodín (paso)</button>
     </div>
 
     <div class="v" id="vAward"><div class="award-big" id="awardBig"></div></div>
@@ -721,7 +744,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 </div>
 <div id="toast" class="toast"></div>
 <button id="soundBtn" class="sound-btn" title="Sonido">🔊</button>
-<div class="ver">Simón Race v1.26 <b id="roomId"></b><br>Arley Calderón · Universidad de La Sabana</div>
+<div class="ver">Simón Race v1.32 <b id="roomId"></b><br>Arley Calderón · Universidad de La Sabana</div>
 
 <script>
 /* ======================================================================
@@ -775,6 +798,7 @@ const CONFIG_MISSING = !window.__SIMON_STUB && !IN_CANVAS && firebaseConfig.apiK
 /* ======================================================================
    CONSTANTES DE JUEGO
 ====================================================================== */
+const VER = (document.querySelector('.ver').textContent.match(/v[\d.]+/)||[''])[0];
 const LANES = 12;
 const MOVE = 3;            // casillas por acierto
 const NITRO = 1;           // extra para el más rápido
@@ -786,8 +810,12 @@ const STREAK_AT = 3;       // aciertos seguidos para "en llamas" (+1)
 const POWER_CHANCE = 0.45; // probabilidad de caja de premio al acertar
 const LEAD_MS = 1200;
 const COUNTDOWN_MS = 4200;
-const STANDINGS_MS = 6500;
-const PICK_MS = 10000;
+const ENGINE_MS = 10000;   // tiempo para tocar "Prender motores"
+const ENGINE_GRACE = 1500; // colchón por internet lento antes de sacar a los que no prendieron
+const STANDINGS_MS = 5000;
+const PICK_MS = 8000;
+const LATE_MS = 9000;      // colchón para equipos lentos: si ya contestaron todos, no se espera
+const PRIZE_WAIT = 11500;  // lo máximo que se espera a quien está abriendo su premio
 const TAUNT_MS = 6000;
 const REVENGE_MS = 7000;
 const REVEAL_MS = 12500;   // anuncio del podio
@@ -798,19 +826,19 @@ const TRIVIA_MS = 15000, TRIVIA_REVEAL_MS = 12000, TRIVIA_PTS = 2, TRIVIA_OPTS =
 const TRACK_LEN = 60;      // la meta: quien la cruce primero termina la carrera (sin límite de tiempo)
 const FINISH_MS = 6500;    // animación de llegada a la meta
 const LEADER_Q = 0.22;     // probabilidad de "pregunta para el líder"
-const CINE = {intro:1100, wide:2700, scene:2500, outro:800};
-const ATK = {intro:1100, each:2700, outro:700};
+const CINE = {go:2300, prize:1700, outro:300};  // todos avanzan a la vez → todos los poderes a la vez
+const ATK = {intro:300, fly:850, hit:1500};     // todos los ataques a la vez
 const MAX_ASK = 3;
 const MAX_PLAYERS = 30;  // cupo de la pista
 const LANE_ORDER=[5,6,4,7,3,8,2,9,1,10,0,11];
 const laneFor=i=>LANE_ORDER[i%12]+12*Math.floor(i/12); // 12 carriles por fila; jugadores 13+ van en filas escalonadas
 const POWERS = {
-  oil:   {icon:'🛢️', name:'Tinta',          kind:'throw', color:'#8b5cf6', desc:'Lánzala: en la próxima ronda a todos se les mancha la pantalla del Simón.'},
-  shot:  {icon:'🎯', name:'Disparo',        kind:'throw', color:'#ff3b5c', desc:'Elige a quién: al iniciar la próxima ronda retrocede 2 casillas.'},
-  blue:  {icon:'💙', name:'Caparazón azul', kind:'throw', color:'#3d7bff', desc:'Va directo al que vaya de primero: retrocede 3 casillas.'},
-  rocket:{icon:'🚀', name:'Cohete',         kind:'self',  color:'#ff8a1f', desc:'¡Vas de último! Úsalo y despegas +5 casillas.'},
-  star:  {icon:'⭐', name:'Estrellita',     kind:'self',  color:'#ffd23f', desc:'Úsala y eres invencible: disparos, caparazón y tinta no te afectan.'},
-  turbo: {icon:'🔥', name:'Turbo',          kind:'self',  color:'#2de2e6', desc:'Úsalo y saltas 2 rondas: +6 casillas.'}
+  oil:   {icon:'🛢️', name:'Tinta',          kind:'throw', color:'#8b5cf6', desc:'A los demás se les mancha la pantalla en la próxima ronda'},
+  shot:  {icon:'🎯', name:'Disparo',        kind:'throw', color:'#ff3b5c', desc:'Elige a quién: retrocede 2 casillas'},
+  blue:  {icon:'💙', name:'Caparazón azul', kind:'throw', color:'#3d7bff', desc:'El que va de primero retrocede 3 casillas'},
+  rocket:{icon:'🚀', name:'Cohete',         kind:'self',  color:'#ff8a1f', desc:'¡Avanzas 5 casillas más!'},
+  star:  {icon:'⭐', name:'Estrellita',     kind:'self',  color:'#ffd23f', desc:'Nadie te puede atacar en la próxima ronda'},
+  turbo: {icon:'🔥', name:'Turbo',          kind:'self',  color:'#2de2e6', desc:'¡Avanzas 6 casillas más!'}
 };
 const TAUNTS = ['¡Chao! 👋','Sorry no sorry 😇','Con cariño 💕','Nada personal 🤷','¡Nos vemos en la meta! 🏁','Eso te pasa por adelantarme 😤','¡Sorpresa! 🎁','Así es la vida 😎'];
 const RETOS = [
@@ -909,8 +937,9 @@ const AWARDS_EXTRA = [
   {icon:'🐉',t:'Dragón dormido',d:'Cuidado cuando despierte'},{icon:'🎈',t:'Liviano',d:'Flotó por la pista'}
 ];
 function st(p){ return Object.assign({shots:0,hits:0,nitros:0,triviaOk:0,betsWon:0,streakMax:0,led:0,revenges:0},(p&&p.stats)||{}); }
-function cineDuration(lr){ const sc=((lr&&lr.scenes)||[]), n=sc.filter(x=>x.type!=='finish').length; return CINE.intro + CINE.wide + Math.max(0,n-1)*CINE.scene + CINE.outro + (lr&&lr.finished?FINISH_MS:0); }
-function atkDuration(log){ return ATK.intro + (log||[]).length*ATK.each + ATK.outro; }
+const cinePrizes=lr=>((lr&&lr.scenes)||[]).filter(x=>x.type==='prize');
+function cineDuration(lr){ return CINE.go + (cinePrizes(lr).length?CINE.prize:0) + CINE.outro + (lr&&lr.finished?FINISH_MS:0); }
+function atkDuration(){ return ATK.intro+ATK.fly+ATK.hit; }
 const awardStep = n => n>12 ? Math.max(450,Math.round(14000/n)) : AWARD_MS; // con muchos jugadores la ceremonia va más rápido
 function awardsDuration(n){ return 2600 + n*awardStep(n) + 2200; }
 const pickOne = a => a[Math.floor(Math.random()*a.length)];
@@ -1198,6 +1227,7 @@ const Sound = {
   lastlap(){ [523,659,784,1047,784,1047,1319].forEach((f,i)=>this.tone(f,.12,'square',.06,i*.09)); this.noise(.4,.08,.6); },
   win(){ const n=[[523,.12],[523,.12],[523,.12],[659,.3],[587,.12],[659,.12],[784,.55]]; let t=0; n.forEach(([f,d])=>{this.tone(f,d,'square',.06,t);this.tone(f/2,d,'triangle',.06,t);t+=d+.02;}); }
 };
+Object.keys(Sound).forEach(k=>{ if(typeof Sound[k]!=='function'||['init','tone','noise','simon','ok','crash'].includes(k)) return; const f=Sound[k]; Sound[k]=function(...a){ if(!Sound.player||myRole!=='player') return f.apply(Sound,a); }; });
 document.addEventListener('pointerdown',()=>Sound.init());
 document.addEventListener('keydown',()=>Sound.init());
 $('soundBtn').addEventListener('click',()=>{Sound.muted=!Sound.muted;$('soundBtn').textContent=Sound.muted?'🔇':'🔊';});
@@ -1304,7 +1334,7 @@ function shapeSVG(s){
    DATOS / SALA
 ====================================================================== */
 function defaultState(){
-  return {phase:'lobby',round:0,goId:0,trackLen:TRACK_LEN,startedAt:0,lastLapStart:0,awards:null,trivia:null,tvm:null,passed:[],players:{},prizes:{},sequence:[],seqLen:0,stepMs:700,inputMs:0,
+  return {phase:'lobby',gate:null,round:0,goId:0,trackLen:TRACK_LEN,startedAt:0,lastLapStart:0,awards:null,trivia:null,tvm:null,passed:[],players:{},prizes:{},sequence:[],seqLen:0,stepMs:700,inputMs:0,
     roster:[],deadlineAt:0,goStartAt:0,paused:false,pausedAt:0,lastResults:null,askIds:[],askNext:[],oil:[],oilNext:[],pending:[],attackLog:[],attackId:0,question:'',usedQ:[],ranking:null};
 }
 let S = defaultState();     // estado actual de la sala
@@ -1338,6 +1368,8 @@ function hostBanner(){
   b.style.display=show?'flex':'none';
 }
 function activeIds(s){ return Object.keys(s.players||{}).filter(id=>{const p=s.players[id];return p&&!p.removed;}); }
+// llamado a la pista: cuando el profe toca "Entrar carros" cada uno debe prender motores
+const engineOn=(s,p)=>!!(s.gate&&p&&p.eng===s.gate.id);
 function activePlayers(s){ return activeIds(s).map(id=>Object.assign({id},s.players[id])); }
 function ranked(s){
   const lr=(s.lastResults&&s.lastResults.moves)||{};
@@ -1362,14 +1394,14 @@ function listen(){
     $('hudCount').textContent = String(activeIds(S).length).padStart(2,'0');
     if(first) restoreSession();
     if(myRole==='player') Player.onState();
-    if(myRole==='teacher'){ if(!S.hostId && !listen.claimed){ listen.claimed=1; upd({hostId:TAB_ID}); } if(S.hostId) listen.claimed=0; Board.onState(); }
+    if(myRole==='teacher'){ if(!S.hostId && !listen.claimed){ listen.claimed=1; upd({hostId:TAB_ID}); } if(S.hostId) listen.claimed=0; Board.onState(); Host.tick(); }
     hostBanner();
     if($('join').classList.contains('on')) Join.refreshTaken();
   }, err=>{ console.error(err); toast(err&&err.code==='permission-denied' ? '⛔ Firebase bloqueó la sala: revisa las Reglas de Firestore' : '⚠️ Sin conexión con la sala', 8000); }))
   .catch(e=>{ console.error(e); $('fatal').classList.remove('hidden'); $('fatal').innerHTML='NO SE PUDO INICIAR SESIÓN EN FIREBASE<br>'+esc(e.message||String(e)); });
 }
-// en el celular: solo vibración (el sonido sale del proyector); se puede activar con 🔇
-function phoneMode(){ Sound.muted=true; $('soundBtn').textContent='🔇'; }
+// en el equipo del jugador solo suena su Simón (colores, acierto y choque); lo demás suena en el proyector
+function phoneMode(){ Sound.player=true; Sound.muted=false; $('soundBtn').textContent='🔊'; }
 function restoreSession(){
   const role=ss('srRole');
   if(role==='teacher' && ss('srAuth')==='1'){ enterTeacher(); }
@@ -1539,14 +1571,14 @@ const Join = (()=>{
     // ¿se le cerró la pestaña? mismo grupo + un mismo dato = vuelve a su carro
     const same=act.find(p=>norm(p.name)===norm(name));
     if(same && (same.members||[same]).some(x=>members.some(m=>norm(x.odd)===norm(m.odd)))){
-      myId=same.id; window.__joinedAt=Date.now(); ss('srPid',myId); ss('srRole','player'); myRole='player'; phoneMode(); Wake.on(); Sound.coin(); toast('👋 ¡Bienvenido de vuelta, '+same.name+'!'); showScreen('play'); Player.onState(); return; }
+      myId=same.id; window.__joinedAt=Date.now(); if(S.phase==='lobby'&&S.gate) upd({['players.'+same.id+'.eng']:S.gate.id}); ss('srPid',myId); ss('srRole','player'); myRole='player'; phoneMode(); Wake.on(); Sound.coin(); toast('👋 ¡Bienvenido de vuelta, '+same.name+'!'); showScreen('play'); Player.onState(); return; }
     if(same){ $('joinMsg').textContent='Ya hay un grupo "'+same.name+'". Si son ustedes, escriban lo mismo de antes; si no, cambien el nombre.'; return; }
     if(act.length>=MAX_PLAYERS){ $('joinMsg').textContent='La pista está llena ('+MAX_PLAYERS+' jugadores).'; return; }
     if(takenColors().includes(color)){ $('joinMsg').textContent='Ese vehículo (color + modelo) ya lo tiene alguien. Cambia el color o el modelo.'; refreshTaken(); return; }
     $('joinBtn').disabled=true;
     if(!myId){ myId='p'+Math.random().toString(36).slice(2,10); ss('srPid',myId); }
     const usedLanes=act.map(p=>p.lane); let lane=0; for(let i=0;i<60;i++){ if(!usedLanes.includes(laneFor(i))){ lane=laneFor(i); break; } }
-    await upd({['players.'+myId]:{name,color,model,lane,pos:0,ready:0,res:null,qCount:0,crashes:0,city,odd,members,streak:0,stats:{},joinedAt:Date.now(),removed:false}});
+    await upd({['players.'+myId]:{name,color,model,lane,pos:0,ready:0,res:null,qCount:0,crashes:0,city,odd,members,streak:0,stats:{},joinedAt:Date.now(),removed:false,eng:S.gate?S.gate.id:null}});
     $('joinBtn').disabled=false; window.__joinedAt=Date.now();
     ss('srRole','player'); myRole='player'; phoneMode(); Wake.on(); Sound.coin(); showScreen('play'); Player.onState();
   }
@@ -1586,11 +1618,49 @@ const Player = (()=>{
     return [r.filter(id=>{const x=S.players[id].res;return x&&x.go===S.goId;}).length, r.length];
   }
 
+  /* ---------- franja: ¿me toca a mí o solo miro? ---------- */
+  let stuck={go:0,t:0};
+  function cue(){
+    if(myRole!=='player') return;
+    const ph=S.phase, vis=id=>{ const e=$(id); return e && e.offsetParent!==null; };
+    let c='look', t='👀 MIRA EL PROYECTOR';
+    { const [a,n]=doneCount(); if(ph==='go'&&n&&a>=n){ if(stuck.go!==S.goId) stuck={go:S.goId,t:Date.now()}; } else stuck={go:0,t:0}; }
+    if(S.ver && S.ver!==VER){ c='turn'; t='🔄 RECARGA LA PÁGINA: VERSIÓN VIEJA'; }
+    else if(S.paused) t='⏸ EL PROFE PAUSÓ LA CARRERA';
+    else if(stuck.go && Date.now()-stuck.t>25000) t='⚠️ AVÍSALE AL PROFE: REVISAR EL PROYECTOR';
+    else if(vis('engBtn') || (vis('simon')&&$('simon').classList.contains('input')) || (vis('tvmBtns')&&$('tvmBtns').querySelector('button:not(:disabled)')&&!$('tvmBtns').querySelector('.on')) ||
+       (vis('vPick')&&$('pickGrid').querySelector('.tg')&&!$('pickGrid').querySelector('.on')) || (ph==='question'&&(S.askIds||[]).includes(myId)&&S.qType==='q')){ c='turn'; t='👉 ¡TE TOCA A TI!'; }
+    else if(vis('simon')) t= sim&&sim.done?'✅ LISTO':'🧠 MEMORIZA';
+    else if(vis('vPower')){ c='gift'; t='🎁 TU PREMIO'; }
+    else if(vis('vCrash')){ t='💥 CHOCASTE'; }
+    else if(ph==='lobby') t=engineOn(S,me())?'✅ LISTO · YA CASI ARRANCA':'⏳ ESPERA AL PROFE';
+    else if(ph==='go') t='✅ LISTO · ESPERA A LOS DEMÁS';
+    else if(ph==='finished') t='🏁 FIN DE LA CARRERA';
+    const e=$('cue'); if(e.dataset.t!==t){ e.dataset.t=t; e.textContent=t; e.className='cue '+c; }
+  }
+  setInterval(cue,150);
+
+  /* ---------- prender motores ---------- */
+  let engSeen={id:0,t:0}, engWait=0;
+  function engLabel(){
+    if($('engBtn').classList.contains('hidden')) return;
+    const left=Math.max(0,Math.ceil((ENGINE_MS-(Date.now()-engSeen.t))/1000));
+    $('engBtn').disabled=!!engWait;
+    $('engBtn').innerHTML= engWait ? '⏳ Encendiendo…' : `🔑 Prender motores${left?` <b>${left}</b>`:''}`;
+  }
+  setInterval(engLabel,250);
+  $('engBtn').onclick=async()=>{
+    const g=S.gate; if(!g||engWait) return;
+    engWait=g.id; engLabel(); Sound.click(); vibrate(40);
+    await upd({['players.'+myId+'.eng']:g.id}); // solo se confirma cuando la sala lo recibió
+    engWait=0; onState();
+  };
+
   function onState(){
     const m=me();
     if(!m || m.removed){
-      if(myRole==='player' && Date.now()-(window.__joinedAt||0)<10000) return; // acaba de entrar: su ficha aún viene en camino
-      if(myRole==='player'){ myRole=null; ss('srRole',null); cancelSim(); Join.open(); $('joinMsg').textContent='La sala se reinició. Vuelve a entrar 🙂'; }
+      if(myRole==='player' && Date.now()-(window.__joinedAt||0)<10000 && !(m&&m.out)) return; // acaba de entrar: su ficha aún viene en camino
+      if(myRole==='player'){ myRole=null; ss('srRole',null); cancelSim(); Join.open(); $('joinMsg').textContent= m&&m.out ? '⏱️ No prendieron motores a tiempo. Vuelvan a entrar 🙂' : 'La sala se reinició. Vuelve a entrar 🙂'; }
       return;
     }
     header();
@@ -1598,9 +1668,15 @@ const Player = (()=>{
     if(ph!=='go' && sim && !sim.done) cancelSim();
     if(ph!=='go') clearInk();
     if(Date.now()<busyUntil){ clearTimeout(busyT); busyT=setTimeout(onState,busyUntil-Date.now()+30); if(ph!=='go') return; }
-    $('howto').classList.toggle('hidden', !['lobby','countdown'].includes(ph));
-    $('vWait').classList.toggle('lobby', ph==='lobby'||ph==='countdown'); $('vWait').classList.toggle('launch', ph==='countdown');
-    if(ph==='lobby'){ setView('vWait'); head('Sala de espera','¡Estás dentro! 🏎️','Mientras arranca, lee cómo se juega 👇'); }
+    const g=ph==='lobby'?S.gate:null, on=engineOn(S,m) && engWait!==S.gate.id, call=!!g&&!on;
+    $('howto').classList.toggle('hidden', call || !['lobby','countdown'].includes(ph));
+    $('engBtn').classList.toggle('hidden',!call);
+    $('vWait').classList.toggle('lobby', ph==='lobby'||ph==='countdown');
+    $('vWait').classList.toggle('enter', on && (ph==='lobby'||ph==='countdown')); $('vWait').classList.toggle('launch', ph==='countdown' && !on);
+    if(call){ setView('vWait'); if(engSeen.id!==g.id){ engSeen={id:g.id,t:Date.now()}; vibrate([80,60,80]); document.querySelector('.p-main').scrollTop=0; }
+      head('¡A la pista!','🔥 ¡Prende motores!','Si no lo tocas, sales de la carrera'); engLabel(); }
+    else if(ph==='lobby' && on){ setView('vWait'); head('En la pista','✅ ¡Ya estás en la carrera!','Busca tu carro en el proyector 👀'); }
+    else if(ph==='lobby'){ setView('vWait'); head('Sala de espera','¡Estás dentro! 🏎️','Mientras arranca, lee cómo se juega 👇'); }
     else if(ph==='countdown'){ setView('vWait'); head('Prepárate','3 · 2 · 1…','La carrera está por arrancar. ¡Atento al Simón!'); }
     else if(ph==='go'){
       const mr=m.res&&m.res.go===S.goId?m.res:null;
@@ -1639,21 +1715,13 @@ const Player = (()=>{
     });
   }
   const carItem=p=>({v:p.id,html:`${carSVG(p.model,p.color)}<span>${esc(p.name)}<small>#${placeOf(p.id)} · casilla ${p.pos}${(p.shield||0)>=S.round?' · ⭐':''}</small></span>`});
-  const pickTaunt=()=>ask({emoji:'😜',title:'Elige tu burla',sub:'Saldrá en el proyector cuando le pegues',buttons:TAUNTS.map(t=>({label:t,v:t})),ms:TAUNT_MS,def:pickOne(TAUNTS)});
+  const autoTaunt=()=>pickOne(TAUNTS);
 
-  /* ---------- apuestas mientras esperas ---------- */
+  /* ---------- espera (sin decisiones) ---------- */
   function waitAll(){
     if(S.phase!=='go'||Date.now()<busyUntil||!sim||!sim.done) return;
-    const [a,n]=doneCount(), m=me(), bet=m.bet&&m.bet.go===S.goId?m.bet:null;
-    const pend=(S.roster||[]).filter(id=>id!==myId&&S.players[id]&&!S.players[id].removed&&!(S.players[id].res&&S.players[id].res.go===S.goId));
-    setView('vPick'); $('pickBtns').innerHTML=''; $('pickGrid').innerHTML='';
-    if(bet){ $('pickEmoji').textContent='🎲'; head('Ronda '+S.round,`🎲 Apostaste a que ${nameOf(bet.target)} choca`,`Si choca ganas +1 · ⏳ esperando a todos <b>${a}/${n}</b>`); return; }
-    if(!pend.length){ $('pickEmoji').textContent='⏳'; head('Ronda '+S.round,'⏳ ¡Ya casi!',`Esperando a que todos terminen · <b>${a}/${n}</b>`); return; }
-    $('pickEmoji').textContent='🎲';
-    head('Ronda '+S.round,'🎲 ¿Quién choca esta ronda?',`Apuesta mientras esperas: si choca ganas <b>+1</b> · ${a}/${n} listos`);
-    $('pickGrid').innerHTML=pend.map(id=>{ const p=S.players[id]; return `<button class="tg" data-v="${id}">${carSVG(p.model,p.color)}<span>${esc(p.name)}<small>aún jugando…</small></span></button>`; }).join('');
-    $('pickGrid').onclick=e=>{ const b=e.target.closest('.tg'); if(!b) return; Sound.click(); vibrate(20);
-      const bt={go:S.goId,target:b.dataset.v}; m.bet=bt; upd({['players.'+myId+'.bet']:bt}); waitAll(); };
+    const [a,n]=doneCount(); setView('vPick'); $('pickBtns').innerHTML=''; $('pickGrid').innerHTML=''; $('pickEmoji').textContent='⏳';
+    head('Ronda '+S.round,'¡Listo!',n>a?`Faltan <b>${n-a}</b> por terminar`:'Alguien está abriendo su premio 🎁');
   }
 
   /* ---------- tinta en pantalla ---------- */
@@ -1732,38 +1800,22 @@ const Player = (()=>{
     $('tFill').style.transition='none'; clearInk();
     const power= ok ? rollPower() : null;
     const rev= ok && m.revenge && S.players[m.revenge] && !S.players[m.revenge].removed ? m.revenge : null;
-    upd({['players.'+myId+'.res']:{go:goId,ok,ms,power,target:null,taunt:null,revenge:false,revTaunt:null,decided:!power&&!rev}});
+    upd({['players.'+myId+'.res']:{go:goId,ok,ms,power,target:null,taunt:power?autoTaunt():null,revenge:!!rev,revTaunt:rev?autoTaunt():null,decided:power!=='shot'}});
     if(ok){
       Sound.ok();
       const fire=(m.streak||0)+1>=STREAK_AT;
-      head('Ronda '+S.round, fire?`🔥 ¡En llamas! ${(m.streak||0)+1} seguidas`:'✅ ¡Perfecto!',`Lo hiciste en <b>${(ms/1000).toFixed(1)} s</b>${fire?' · +1 extra por racha':''}.`);
-      if(power||rev){ busy(60000); setTimeout(()=>postFlow(goId,power,rev),900); }
-      else setTimeout(waitAll,900);
+      head('Ronda '+S.round, fire?`🔥 ¡En llamas! ${(m.streak||0)+1} seguidas`:'✅ ¡Perfecto!',`Lo hiciste en <b>${(ms/1000).toFixed(1)} s</b>${fire?' · +1 extra por racha':''}.${rev?`<br>😤 Y se la devolviste a <b>${nameOf(rev)}</b>: −${SHOT}`:''}`);
+      if(power){ busy(60000); setTimeout(()=>postFlow(goId,power),rev?1700:800); }
+      else { busy(rev?2200:1200); setTimeout(waitAll,rev?2250:1250); }
     } else {
       crashAnim(timeout?'⏰ ¡Se acabó el tiempo!':'💥 ¡Te estrellaste!', (m.streak||0)>=STREAK_AT?'Se apagó tu racha 🔥… y esta ronda no avanzas.':'Esta ronda no avanzas.');
       setTimeout(waitAll,2350);
     }
   }
-  async function postFlow(goId,power,rev){
-    const o={};
-    if(rev){
-      Sound.alert(); vibrate([80,40,80]);
-      const r=await ask({emoji:'😤',title:`¡Venganza contra ${nameOf(rev)}!`,sub:`${nameOf(rev)} te pegó. ¿Le devuelves el golpe? Retrocede ${SHOT} al iniciar la próxima ronda.`,
-        buttons:[{label:'😤 ¡Vengarme!',cls:'primary',v:'y'},{label:'😇 Perdonar',v:'n'}],ms:REVENGE_MS,def:'y'});
-      if(r==='y'){ o.revenge=true; o.revTaunt=await pickTaunt(); Sound.shoot(); }
-    }
-    if(power) Object.assign(o, await itemBox(power));
-    o.decided=true;
-    const u={}; Object.keys(o).forEach(k=>u['players.'+myId+'.res.'+k]=o[k]);
-    upd(u);
-    const P=power&&POWERS[power];
-    if(power==='shot') head('Ronda '+S.round,`🎯 ¡Le apuntaste a ${nameOf(o.target)}!`,'El disparo le llega al iniciar la próxima ronda 😈');
-    else if(power==='blue') head('Ronda '+S.round,'💙 ¡Caparazón lanzado!','Va directo al que vaya de primero 😈');
-    else if(power==='oil') head('Ronda '+S.round,'🛢️ ¡Tinta lanzada!','En la próxima ronda a todos se les mancha la pantalla 😈');
-    else if(power) head('Ronda '+S.round,`${P.icon} ¡${P.name} activado!`,'Míralo en el proyector 🎬');
-    else head('Ronda '+S.round, o.revenge?`😤 ¡Venganza lista contra ${nameOf(rev)}!`:'😇 Perdonaste… qué nobleza','Míralo en el proyector 🎬');
-    setView('vPick'); $('pickEmoji').textContent=P?P.icon:(o.revenge?'😤':'😇'); $('pickGrid').innerHTML=''; $('pickBtns').innerHTML='';
-    busyUntil=Date.now()+1600; setTimeout(waitAll,1700);
+  async function postFlow(goId,power){
+    const o=await itemBox(power);
+    if(power==='shot'){ upd({['players.'+myId+'.res.target']:o.target||null,['players.'+myId+'.res.decided']:true}); }
+    busyUntil=0; if(S.phase==='go') waitAll(); else onState();
   }
 
   /* ---------- choque animado ---------- */
@@ -1779,44 +1831,30 @@ const Player = (()=>{
   /* ---------- caja de premio ---------- */
   function itemBox(power){
     return new Promise(resolve=>{
-      const m=me();
-      setView('vPower'); head('Ronda '+S.round,'🎁 ¡Caja de premio!','');
-      $('kartScene').innerHTML=`<div class="ks-road"></div><div class="ks-box">?</div><div class="ks-car">${carSVG(m.model,m.color)}</div><div class="ks-burst"></div>`;
-      $('kartScene').classList.remove('hidden'); $('slot').classList.add('hidden');
-      $('pwName').textContent=''; $('pwDesc').textContent=''; $('targets').innerHTML=''; $('useBtn').classList.add('hidden');
-      setTimeout(()=>{ Sound.itembox(); vibrate(60); $('pTitle').textContent='🎁 ¡Agarraste poder!'; spin(power); },1000);
+      setView('vPower'); head('Ronda '+S.round,'🎁 ¡Te salió premio!','');
+      $('kartScene').classList.add('hidden'); $('pwName').textContent=''; $('pwDesc').textContent=''; $('targets').innerHTML=''; $('pwAuto').classList.add('hidden');
+      vibrate(60); spin(power);
       setTimeout(async ()=>{
-        const P=POWERS[power]; const out={};
+        const out={};
         if(power==='shot'){
-          const others=ranked(S).filter(p=>p.id!==myId);
-          if(others.length){ out.target=await ask({emoji:'🎯',title:'🎯 ¿A quién se lo lanzas?',sub:'Si no eliges, va para el que va de primero.',items:others.map(carItem),def:others[0].id}); out.taunt=await pickTaunt(); }
-        } else if(power==='blue'){
-          await useButton('💙 ¡Lanzar al líder!'); out.taunt=await pickTaunt();
-        } else if(power==='oil'){ await useButton('🛢️ ¡Lanzar tinta a todos!'); out.target='all'; }
-        else await useButton(`${P.icon} ¡Usar ${P.name} ya!`);
+          const others=ranked(S).filter(p=>p.id!==myId); // del primero al último
+          if(others.length) out.target=await ask({title:'🎯 ¿A quién le disparas?',sub:`Retrocede ${SHOT} casillas`,items:others.map(carItem),def:others[0].id});
+        } else if(power==='oil') out.target='all';
         resolve(out);
-      },1000+2400+1300);
-    });
-  }
-  function useButton(label){
-    return new Promise(res=>{
-      setView('vPower'); $('pSub').textContent='Si no decides, se activa solo en unos segundos.';
-      const b=$('useBtn'); b.textContent=label; b.classList.remove('hidden');
-      let done=false; const fin=()=>{ if(done) return; done=true; clearTimeout(t); b.classList.add('hidden'); Sound.boost(); res(); };
-      b.onclick=fin; const t=setTimeout(fin,PICK_MS);
+      },900+(power==='shot'?700:1700));
     });
   }
   function spin(power){
     const keys=Object.keys(POWERS), items=[];
-    for(let i=0;i<22;i++) items.push(keys[rnd(keys.length)]);
+    for(let i=0;i<9;i++) items.push(keys[rnd(keys.length)]);
     items.push(power); items.push(keys[rnd(keys.length)]);
     const reel=$('reel'), slot=$('slot');
     $('kartScene').classList.add('hidden'); slot.classList.remove('hidden','landed'); slot.style.setProperty('--pc',POWERS[power].color);
     reel.innerHTML=items.map(k=>`<div>${POWERS[k].icon}</div>`).join('');
     reel.style.transition='none'; reel.style.transform='translateY(0)';
-    let ticks=0; const tick=()=>{ if(ticks++<18){ Sound.click(); setTimeout(tick,40+ticks*ticks*3); } }; tick();
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{ reel.style.transition='transform 2.3s cubic-bezier(.12,.75,.12,1)'; reel.style.transform=`translateY(-${(items.length-2)*160}px)`; }));
-    setTimeout(()=>{ const P=POWERS[power]; slot.classList.add('landed'); Sound.power(); vibrate([40,40,120]); $('pwName').textContent=P.icon+' '+P.name; $('pwDesc').textContent=P.desc; },2400);
+    let ticks=0; const tick=()=>{ if(ticks++<8){ Sound.click(); setTimeout(tick,40+ticks*ticks*3); } }; tick();
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ reel.style.transition='transform .85s cubic-bezier(.12,.75,.12,1)'; reel.style.transform=`translateY(-${(items.length-2)*160}px)`; }));
+    setTimeout(()=>{ const P=POWERS[power]; slot.classList.add('landed'); Sound.power(); vibrate([40,40,120]); $('pTitle').textContent=P.icon+' ¡Te salió '+P.name+'!'; $('pwName').textContent=''; $('pwDesc').textContent=P.desc; $('pwAuto').classList.toggle('hidden',power==='shot'); },900);
   }
 
   /* ---------- posiciones ---------- */
@@ -1832,7 +1870,7 @@ const Player = (()=>{
       if(mv.ok){ chips+=`<span class="chip g">✓ Correcto +${MOVE*(mv.mult||1)}</span>`; if(mv.fast) chips+=`<span class="chip c">⚡ NITRO +${NITRO*(mv.mult||1)}</span>`; if(mv.fire) chips+=`<span class="chip y">🔥 Racha ${mv.streak} · +${mv.mult||1}</span>`; }
       else chips+=`<span class="chip r">💥 Te estrellaste · no avanzas</span>`;
       if((mv.mult||1)>1) chips+=`<span class="chip r">🏁 Última vuelta ×2</span>`;
-    } else chips+=`<span class="chip">No jugaste esta ronda</span>`;
+    } else chips+=`<span class="chip">⏰ No alcanzaste a responder</span>`;
     (lr.scenes||[]).filter(sc=>sc.type==='prize'&&sc.id===myId).forEach(sc=>{
       const P=POWERS[sc.power];
       chips+= sc.power==='turbo'?`<span class="chip c">🔥 Turbo +${TURBO}</span>` : sc.power==='rocket'?`<span class="chip y">🚀 Cohete +${ROCKET}</span>` :
@@ -1855,13 +1893,11 @@ const Player = (()=>{
   function showQuestion(){
     const ids=S.askIds||[], isMe=ids.includes(myId), m=me(), qt=S.qType||'q', tv=S.tvm||{};
     setView('vQuestion'); $('tvmBtns').classList.add('hidden');
-    $('passBtn').classList.toggle('hidden', !(isMe && !m.passUsed && !(qt==='tvm'&&tv.stage!=='tell')));
-    { const left=MAX_SWAPS-(S.qSwaps||0); $('swapBtn').classList.toggle('hidden', !(isMe && qt==='q' && left>0)); $('swapBtn').disabled=!!(S.swapReq&&S.swapReq!==S.swapDone); $('swapBtn').textContent=`🔄 Otra pregunta (${left})`; }
     $('pQ').className=isMe?'qcard':'qcard calm'; $('pQ').textContent=S.question;
     const key=ids.join(',')+'|'+S.question;
     if(isMe && lastQKey!==key){ vibrate([200,100,200]); }
     lastQKey=key;
-    if(!ids.length){ head('🎤 Momento estelar','🃏 ¡Usaron el comodín!','El profe sigue con la siguiente ronda.'); return; }
+    if(!ids.length){ head('🎤 Momento estelar','👀 Mira el proyector','El profe sigue con la siguiente ronda.'); return; }
     if(qt==='tvm'){
       const who=nameOf(ids[0]);
       if(isMe){
@@ -1879,11 +1915,6 @@ const Player = (()=>{
       head(S.askLeader?'👑 Pregunta para el líder':'🎤 Momento estelar', reto?'🎭 ¡Te toca un reto!':'🙋 Levanta la mano y responde', others.length?`En voz alta · lo mismo para ti y para ${namesOf(others)}`:'En voz alta · todo el salón te escucha.');
     } else head(reto?'🎭 Reto':'🎤 Momento estelar',`Escucha a ${namesOf(ids)} 👂`,'');
   }
-  $('swapBtn').onclick=()=>{ if(S.phase!=='question'||S.qType!=='q'||!(S.askIds||[]).includes(myId)) return; Sound.click(); $('swapBtn').disabled=true; upd({swapReq:myId+':'+Date.now()}); };
-  armDouble($('passBtn'),'🃏 Usar mi comodín (paso)','🃏 ¿Seguro? toca otra vez',()=>{
-    upd({['pass.'+myId]:true, ['players.'+myId+'.passUsed']:true});
-    Sound.click();
-  });
 
   /* ---------- ¿Quién es quién? ---------- */
   function showTrivia(){
@@ -1907,8 +1938,8 @@ const Player = (()=>{
     const hit=log.find(e=>(e.type==='shot'||e.type==='blue')&&e.target===myId), blk=log.find(e=>e.type==='blocked'&&e.target===myId);
     const mine=log.filter(e=>e.by===myId), oilers=log.filter(e=>e.type==='oil'&&e.by!==myId);
     setView('vWait');
-    if(hit){ head('⚔️ Ataques','😬 Algo viene hacia ti…',''); busy(ATK.intro+2400);
-      setTimeout(()=>crashAnim(`${hit.type==='blue'?'💙':'🎯'} ¡${nameOf(hit.by)} te ${hit.type==='blue'?'lanzó el caparazón azul':'disparó'}!`,`Retrocedes ${hit.from-hit.to} casillas · 😤 si aciertas el Simón podrás vengarte`),ATK.intro); return; }
+    if(hit){ head('⚔️ Ataques','😬 Algo viene hacia ti…',''); busy(ATK.intro+2300);
+      setTimeout(()=>crashAnim(`${hit.type==='blue'?'💙':'🎯'} ¡${nameOf(hit.by)} te ${hit.type==='blue'?'lanzó el caparazón azul':'disparó'}!`,`Retrocedes ${hit.from-hit.to} casillas · 😤 si aciertas, se la devuelves`),ATK.intro); return; }
     if(blk) head('⚔️ Ataques','⭐ ¡Bloqueado!',`Tu estrellita frenó el ataque de ${nameOf(blk.by)}`);
     else if(mine.length){ const e=mine[0]; head('⚔️ Ataques', e.type==='oil'?'🛢️ ¡Tu tinta va en camino!':`${e.type==='blue'?'💙':'🎯'} ¡Tu ataque va hacia ${nameOf(e.target)}!`,'Míralo en el proyector 🎬'); }
     else head('⚔️ Ataques','Mira el proyector 👀', oilers.length?`🛢️ Ojo: ${namesOf(oilers.map(e=>e.by))} lanzó tinta para esta ronda`:'La ronda arranca enseguida…');
@@ -1979,7 +2010,8 @@ function enterTeacher(){ if(ss('srAuth')!=='1'){ TeacherLogin.open(); return; } 
 
 const Host = (()=>{
   let lastKey='';
-  const once=(key,fn)=>{ if(lastKey===key) return; lastKey=key; fn(); };
+  let lastAt=0, doneKey='', doneAt=0;
+  const once=(key,fn)=>{ if(lastKey===key && Date.now()-lastAt<5000) return; lastKey=key; lastAt=Date.now(); fn(); };
   const keyOf=s=>[s.phase,s.round,s.goId,s.attackId||0,s.triviaId||0,(s.trivia&&s.trivia.stage)||'',(s.tvm&&s.tvm.stage)||''].join('|');
   const P=(s,id)=>s.players[id];
   function goObj(s){
@@ -1993,11 +2025,21 @@ const Host = (()=>{
     if(!lastLapStart && round>1){ const lead=Math.max(0,...activeIds(s).map(id=>P(s,id).pos)); if(lead>=s.trackLen-6) lastLapStart=round; }
     const now=Clock.now();
     return {phase:'go',round,seqLen,stepMs,inputMs,sequence:seq,goId:(s.goId||0)+1,roster:activeIds(s),goStartAt:now,lastLapStart,
-      deadlineAt:now+LEAD_MS+seqLen*stepMs+inputMs+2500,
+      deadlineAt:now+LEAD_MS+seqLen*stepMs+inputMs+LATE_MS,
       oil:(s.oilNext||[]).filter(id=>P(s,id)&&!P(s,id).removed),oilNext:[],askIds:[],askNext:[],question:'',passed:[],pass:{},tvm:null,trivia:null};
   }
+  function callCars(){ const s=S; if(s.phase!=='lobby'||!activeIds(s).length) return; upd({gate:{id:Date.now(),until:Clock.now()+ENGINE_MS,stage:'wait',out:[]}}); }
+  let gateTry=0;
+  function gateTick(s){
+    const g=s.gate; if(!g||g.stage!=='wait') return;
+    const miss=activeIds(s).filter(id=>!engineOn(s,P(s,id)));
+    if((miss.length && Clock.now()<g.until+ENGINE_GRACE) || Date.now()-gateTry<3000) return;
+    gateTry=Date.now(); const o={'gate.stage':'ready','gate.out':miss.map(id=>P(s,id).name)};
+    miss.forEach(id=>{ o[`players.${id}.removed`]=true; o[`players.${id}.out`]=g.id; });
+    upd(o);
+  }
   function start(){
-    const s=S;
+    const s=S; if(s.phase!=='lobby'||!s.gate||s.gate.stage!=='ready'||!activeIds(s).length) return;
     const o={phase:'countdown',round:0,goId:s.goId||0,deadlineAt:Clock.now()+COUNTDOWN_MS,startedAt:Clock.now()+COUNTDOWN_MS,trackLen:TRACK_LEN,lastLapStart:0,
       lastResults:null,askIds:[],askNext:[],question:'',ranking:null,awards:null,paused:false,usedQ:[],usedR:[],usedTrivia:[],oil:[],oilNext:[],pending:[],attackLog:[],trivia:null,tvm:null,passed:[],pass:{}};
     activePlayers(s).sort((a,b)=>a.joinedAt-b.joinedAt).forEach((p,i)=>{
@@ -2038,16 +2080,10 @@ const Host = (()=>{
     const failIds=fail.map(f=>f.id);
     act.forEach(id=>{ const b=P(s,id).bet; if(b&&b.go===s.goId&&b.target){ const won=failIds.includes(b.target); bets[id]={target:b.target,won}; if(won){ pos[id]=clamp(pos[id]+1,0,L); stats[id].betsWon++; } } });
     act.forEach(id=>{ if(pos[id]!==before[id]) o[`players.${id}.pos`]=pos[id]; if(moves[id]) moves[id].to=pos[id]; });
-    // escenas aleatorias de la película
-    const featured=new Set(), feat=[], ovs=[];
-    ok.forEach(({id:a})=>act.forEach(b=>{ const bm=moves[b]?moves[b].mid:before[b]; if(b!==a && before[a]<=before[b] && moves[a].mid>bm) ovs.push([a,b]); }));
-    if(ovs.length && Math.random()<.9){ const [a,b]=pickOne(ovs); feat.push({type:'overtake',a,b,bOk:!!(moves[b]&&moves[b].ok),bCrash:failIds.includes(b)}); featured.add(a); featured.add(b); }
-    shuffle(failIds.filter(id=>!featured.has(id))).slice(0,1+rnd(2)).forEach(id=>{ feat.push({type:'crash',id}); featured.add(id); });
-    const fires=ok.filter(x=>moves[x.id].fire&&!featured.has(x.id)); if(fires.length) feat.push({type:'fire',id:pickOne(fires).id});
     const rank1=act.slice().sort((a,b)=>(pos[b]-pos[a])||(rank0.indexOf(a)-rank0.indexOf(b)));
     const finished=act.some(id=>pos[id]>=L); // termina cuando alguien cruza la meta (sin límite de tiempo)
     const win=finished?rank1[0]:null, prz=shuffle(prizes).sort((a,b)=>(b.id===win)-(a.id===win));
-    const scenes=[{type:'wide',v:rnd(3),ids:ok.map(x=>x.id).filter(id=>!featured.has(id)),crash:failIds.filter(id=>!featured.has(id)),lap},...shuffle(feat),...prz.slice(0,4),...revs.slice(0,2)];
+    const scenes=[{type:'wide',v:rnd(3),ids:ok.map(x=>x.id),crash:failIds,lap},...prz,...revs];
     if(finished) scenes.push({type:'finish',id:win,also:rank1.filter(id=>id!==win&&pos[id]>=L).slice(0,3)});
     if(rank1[0]) stats[rank1[0]].led=1;
     act.forEach(id=>o[`players.${id}.stats`]=stats[id]);
@@ -2078,7 +2114,14 @@ const Host = (()=>{
     if(s.lastResults&&s.lastResults.finished){ // el podio respeta el orden de llegada de la película (empates incluidos)
       const r1=s.lastResults.rank1||[], all=ranked(s).map(p=>p.id), ranking=r1.filter(id=>all.includes(id)).concat(all.filter(id=>!r1.includes(id)));
       upd({phase:'finished',ranking,awards:awards(s,ranking)}); return; }
-    upd({phase:'standings',deadlineAt:Clock.now()+STANDINGS_MS});
+    const o={phase:'standings',deadlineAt:Clock.now()+STANDINGS_MS}, lr=s.lastResults;
+    // su respuesta llegó cuando la ronda ya se había cerrado: igual avanza
+    if(lr&&lr.goId===s.goId){ const pos={}; activeIds(s).forEach(id=>pos[id]=P(s,id).pos); let late=0;
+      (s.roster||[]).forEach(id=>{ const p=P(s,id), r=p&&!p.removed&&p.res; if(!r||r.go!==s.goId||(lr.moves||{})[id]) return; late=1;
+        const mult=lr.lap?2:1, to=r.ok?clamp(p.pos+MOVE*mult,0,s.trackLen-1):p.pos; pos[id]=to;
+        o['lastResults.moves.'+id]={from:p.pos,mid:to,to,ok:!!r.ok,ms:r.ms||0,mult,fast:false,fire:false}; o[`players.${id}.pos`]=to; o[`players.${id}.streak`]=r.ok?(p.streak||0)+1:0; });
+      if(late){ const r1=lr.rank1||[]; o['lastResults.rank1']=Object.keys(pos).sort((a,b)=>(pos[b]-pos[a])||(r1.indexOf(a)-r1.indexOf(b))); } }
+    upd(o);
   }
   function toQuestion(s){
     const ids=(s.askNext||[]).filter(id=>P(s,id)&&!P(s,id).removed);
@@ -2167,10 +2210,13 @@ const Host = (()=>{
     upd({question:q,usedQ:used,qSwaps:(s.qSwaps||0)+1,swapDone:s.swapReq});
   }
   function otherQ(){ const s=S; if(s.phase!=='question'||s.qType!=='q') return; upd({swapReq:'profe:'+Date.now()}); }
+  let verAt=0;
   function tick(){
-    const s=S; if(!isHost()||!gotFirst||s.paused) return;
+    const s=S; if(!isHost()||!gotFirst) return;
+    if(s.ver!==VER && Date.now()-verAt>5000){ verAt=Date.now(); upd({ver:VER}); }
+    if(s.paused) return;
     const now=Clock.now(), key=keyOf(s);
-    if(s.phase==='lobby'){ fixDupes(s); return; }
+    if(s.phase==='lobby'){ fixDupes(s); gateTick(s); return; }
     if(s.phase==='question' && s.qType==='q' && s.swapReq && s.swapReq!==s.swapDone && lastSwap!==s.swapReq){ lastSwap=s.swapReq; swapQ(s); return; }
     if(s.phase==='countdown' && now>=s.deadlineAt) once(key,()=>upd(goObj(s)));
     else if(s.phase==='attack' && now>=s.deadlineAt) once(key,()=>upd(goObj(s)));
@@ -2179,7 +2225,10 @@ const Host = (()=>{
       const res=id=>{const x=P(s,id).res; return x&&x.go===s.goId?x:null;};
       const all=r.every(id=>res(id));
       const undecided=r.some(id=>{const x=res(id); return x&&!x.decided;});
-      if((all&&!undecided) || (now>=s.deadlineAt && !undecided) || now>=s.deadlineAt+35000) once(key,()=>resolve(s));
+      // todos jugaron pero alguien no terminó de abrir su premio (cerró la página, se le fue internet): se espera poco
+      if(all && undecided){ if(doneKey!==key){ doneKey=key; doneAt=Date.now(); } } else doneKey='';
+      const tired= doneKey===key && Date.now()-doneAt>PRIZE_WAIT;
+      if((all&&!undecided) || tired || (now>=s.deadlineAt && !undecided) || now>=s.deadlineAt+PRIZE_WAIT) once(key,()=>resolve(s));
     }
     else if(s.phase==='results' && now>=s.deadlineAt) once(key,()=>afterResults(s));
     else if(s.phase==='standings' && now>=s.deadlineAt) once(key,()=>toQuestion(s));
@@ -2192,7 +2241,7 @@ const Host = (()=>{
   setInterval(tick,200);
   try{ const wk=new Worker(window.URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),300)'],{type:'text/javascript'}))); wk.onmessage=()=>{ if(document.hidden) tick(); }; }catch(e){}
   function rematch(){
-    const o={phase:'lobby',round:0,lastResults:null,askIds:[],askNext:[],question:'',ranking:null,awards:null,paused:false,oil:[],oilNext:[],pending:[],attackLog:[],trivia:null,tvm:null,lastLapStart:0,startedAt:0};
+    const o={phase:'lobby',gate:null,round:0,lastResults:null,askIds:[],askNext:[],question:'',ranking:null,awards:null,paused:false,oil:[],oilNext:[],pending:[],attackLog:[],trivia:null,tvm:null,lastLapStart:0,startedAt:0};
     activeIds(S).forEach(id=>Object.assign(o,{[`players.${id}.pos`]:0,[`players.${id}.res`]:null,[`players.${id}.shield`]:0,[`players.${id}.streak`]:0}));
     upd(o);
   }
@@ -2222,7 +2271,7 @@ const Host = (()=>{
     const ranking=ranked(s).map(p=>p.id); upd({phase:'finished',paused:false,ranking,awards:awards(s,ranking)});
   }
   const guard=fn=>(...a)=>{ if(!isHost()){ toast('📺 Esta pantalla no controla el juego'); hostBanner(); return; } return fn(...a); };
-  return {start:guard(start),rematch:guard(rematch),reset:guard(reset),togglePause:guard(togglePause),otherQ:guard(otherQ),skip:guard(skip),endNow:guard(endNow)};
+  return {tick,start:guard(start),callCars:guard(callCars),rematch:guard(rematch),reset:guard(reset),togglePause:guard(togglePause),otherQ:guard(otherQ),skip:guard(skip),endNow:guard(endNow)};
 })();
 
 /* ======================================================================
@@ -2309,7 +2358,7 @@ const Track = (()=>{
   function sync(s){
     const lenChanged=trackLen!==s.trackLen; trackLen=s.trackLen; if(lenChanged && cv) drawBg();
     answered={}; if(s.phase==='go') (s.roster||[]).forEach(id=>{const p=s.players[id]; if(p&&p.res&&p.res.go===s.goId) answered[id]=1;});
-    const ids=activeIds(s);
+    const ids=activeIds(s).filter(id=>s.phase!=='lobby'||engineOn(s,s.players[id]));
     shields={}; ids.forEach(id=>{ const v=s.players[id].shield||0; if(v>=Math.max(1,s.round) && !(s.phase==='results'&&v>s.round)) shields[id]=1; });
     Object.keys(cars).forEach(id=>{ if(!ids.includes(id)) delete cars[id]; });
     const lr=s.lastResults, now=performance.now();
@@ -2318,7 +2367,7 @@ const Track = (()=>{
     ids.forEach(id=>{
       const p=s.players[id];
       let c=cars[id];
-      if(!c){ c=cars[id]={s:carS(p.pos),lane:p.lane,laneT:p.lane,spin:0,anim:null,crash:null}; }
+      if(!c){ c=cars[id]={s:carS(p.pos),lane:p.lane,laneT:p.lane,spin:0,anim:null,crash:null}; if(inited&&s.phase==='lobby'){ c.s=-LEAD+10; tweenTo(c,carS(p.pos),1300); Sound.move(); } }
       c.model=p.model; c.color=p.color; c.name=p.name; c.laneT=p.lane; c.fire=(p.streak||0)>=STREAK_AT && s.phase!=='results';
       if(!cine && !newRes && !newAtk && !c.anim && Math.abs(c.s-carS(p.pos))>.5) tweenTo(c,carS(p.pos),800);
     });
@@ -2337,83 +2386,57 @@ const Track = (()=>{
   function crashCar(id){ const c=cars[id]; if(c){ c.crash={t0:performance.now()}; Sound.crash(); shake(450); } }
   function mkCap(){ return (text,color,quiet)=>{ if(!cine) return; cine.cap={text,color,t:performance.now()}; if(!quiet) Narr.say(text); }; }
   function bubble(id,text){ const c=cars[id]; if(!c||!text) return; bubbles.push({id,text,t0:performance.now(),dur:2200}); }
+  // cámara que encuadra a todos los carros (sin perseguir a uno solo)
+  function groupCam(posOf){ const xs=[],ys=[]; Object.entries(cars).forEach(([id,c])=>[c.s].concat((posOf&&posOf[id])||[]).forEach(v=>{ const p=pose(v,c.laneT); xs.push(p.x); ys.push(p.y); }));
+    if(!xs.length) return wide(); const a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys);
+    camFollow=null; camT={x:(a+b)/2,y:(c+d)/2,z:clamp(Math.min(W/(b-a+300),H/(d-c+220)),1,1.8)}; }
+  const mark=(id,icon,color,dur)=>{ const c=cars[id]; if(c) c.mark={icon,color,t0:performance.now(),dur:dur||1700}; };
   function playCine(lr,now){
     const steps=[], at=(t,fn)=>steps.push({t:now+t,fn,done:false});
-    const D=cineDuration(lr); cine={end:now+D,steps,cap:null,label:'REPETICIÓN'};
-    const cap=mkCap(); const M=lr.moves||{};
-    const moveCar=(id,dur)=>{ const m=M[id], c=cars[id]; if(!m||!c||!m.ok) return;
-      c.anim={from:carS(m.from),to:carS(m.mid),t0:performance.now(),dur,trail:m.fast?'nitro':(m.fire?'fire':'smoke')};
-      if(m.fast) setTimeout(()=>{ const p=pose(c.s,c.lane); pop(p.x,p.y-18,'⚡ NITRO · '+c.name,'#2de2e6',true); burst(p.x,p.y,'#2de2e6',22,4); Sound.boost(); },dur-150); };
-    at(0,()=>{ wide(); cap(lr.lap?`🏁 RONDA ${lr.round} · ÚLTIMA VUELTA`:`🎬 RONDA ${lr.round}`,'#ffffff',true); });
-    (lr.scenes||[]).forEach((sc,i)=>{
-      const T0= i===0 ? CINE.intro : CINE.intro+CINE.wide+(i-1)*CINE.scene;
-      if(sc.type==='wide'){
-        const lead=(sc.ids||[]).slice().sort((a,b)=>M[b].mid-M[a].mid)[0];
-        at(Math.max(0,T0-150),()=>{ cap(sc.lap?'🏁 '+line('lastlap'):'🏁 '+line('start',{n:lr.round}),'#2ee59d'); Sound.move();
-          if(sc.v===1 && lead){ camFollow=lead; camT.z=1.6; } else if(sc.v===2){ camFollow=null; camT={x:XL+60,y:ROWS[0]+20,z:1.9}; } else wide(); });
-        if(sc.v===2) at(T0+1000,()=>wide());
-        at(T0,()=>(sc.ids||[]).forEach(id=>moveCar(id,CINE.wide-450)));
-        (sc.crash||[]).forEach((id,j)=>at(T0+700+j*260,()=>crashCar(id)));
-      } else if(sc.type==='overtake'){
-        at(T0,()=>{ camFollow=sc.a; camT.z=1.9; cap('🏎️ '+line('overtake',{a:nm(sc.a),b:nm(sc.b)}),'#2de2e6'); });
-        at(T0+250,()=>{ moveCar(sc.a,1700); if(sc.bOk) moveCar(sc.b,2150); });
-        if(sc.bCrash) at(T0+800,()=>{ crashCar(sc.b); cap('💥 '+line('overcrash',{a:nm(sc.a),b:nm(sc.b)}),'#ff3b5c'); });
-      } else if(sc.type==='crash'){
-        at(T0,()=>{ camFollow=sc.id; camT.z=2.3; cap('💥 '+line('crash',{a:nm(sc.id)}),'#ff3b5c'); });
-        at(T0+700,()=>crashCar(sc.id));
-      } else if(sc.type==='fire'){
-        at(T0,()=>{ camFollow=sc.id; camT.z=2.2; const m=M[sc.id]||{}; cap('🔥 '+line('fire',{a:nm(sc.id),n:m.streak||STREAK_AT}),'#ff8a1f'); });
-        at(T0+200,()=>moveCar(sc.id,1800));
-      } else if(sc.type==='revenge'){
-        at(T0,()=>{ camFollow=sc.id; camT.z=2.2; cap('😤 '+line('revenge',{a:nm(sc.id),b:nm(sc.target)}),'#ff3b5c'); const c=cars[sc.id]; if(c){ const p=pose(c.s,c.lane); pop(p.x,p.y-22,'😤 ¡VENGANZA!','#ff3b5c',true); } });
-      } else if(sc.type==='finish'){
-        const T1=D-CINE.outro-FINISH_MS;
-        at(T1,()=>{ camFollow=sc.id; camT.z=2.4; cap('🏁 '+line('finish',{a:nm(sc.id)}),'#ffd23f'); Sound.drum(1.1); });
-        at(T1+1200,()=>{ const c=cars[sc.id]; if(c){ const p=pose(c.s,c.lane); burst(p.x,p.y,'#ffd23f',50,5); burst(p.x,p.y,'#ffffff',30,4); pop(p.x,p.y-26,'🏆 ¡GANADOR!','#ffd23f',true); } shake(500); Sound.win(); finishOverlay(sc); });
-        [1700,2300,2900,3500].forEach((dt,j)=>at(T1+dt,()=>{ const c=cars[sc.id]; if(!c) return; const p=pose(c.s,c.lane); burst(p.x+(j%2?-90:90),p.y-60+j*12,['#ff3b5c','#2de2e6','#2ee59d','#8b5cf6'][j],40,4.5); Sound.reveal(); }));
-        if(sc.also&&sc.also.length) at(T1+4200,()=>cap('📸 Foto finish: '+sc.also.map(nm).join(', ')+' también cruzaron','#2de2e6'));
-      } else if(sc.type==='prize'){
-        const P=POWERS[sc.power];
-        at(T0,()=>{ camFollow=sc.id; camT.z=2.3; cap('🎁 '+line('prize',{a:nm(sc.id)}),'#ffd23f'); const c=cars[sc.id]; if(c) c.box={t0:performance.now(),power:sc.power}; Sound.itembox(); });
-        at(T0+1450,()=>{ const c=cars[sc.id]; Sound.power(); const v={a:nm(sc.id),b:nm(sc.target)};
-          if(sc.power==='turbo'||sc.power==='rocket'){ cap(`${P.icon} ${line(sc.power,v)} +${sc.to-sc.from}`,P.color); if(c){ c.anim={from:carS(sc.from),to:carS(sc.to),t0:performance.now()+150,dur:950,trail:sc.power}; setTimeout(()=>Sound.rocket(),150); } }
-          else if(sc.power==='star'){ cap('⭐ '+line('star',v),P.color); if(c){ c.starFx=performance.now(); const p=pose(c.s,c.lane); burst(p.x,p.y,'#ffd23f',34,3.5); Sound.star(); } }
-          else if(sc.power==='oil') cap('🛢️ '+line('oil',v),'#c4b5fd');
-          else if(sc.power==='blue') cap('💙 '+line('blueprep',v),P.color);
-          else cap('🎯 '+line('shotprep',v),'#ff3b5c'); });
-      }
-    });
-    if(lr.newLeader && !lr.finished) at(D-CINE.outro-300,()=>cap('👑 '+line('lead',{a:nm(lr.newLeader)}),'#ffd23f'));
+    const D=cineDuration(lr), M=lr.moves||{}, prizes=cinePrizes(lr); cine={end:now+D,steps,cap:null,label:'RONDA '+lr.round};
+    const cap=mkCap(), wideSc=(lr.scenes||[]).find(x=>x.type==='wide')||{}, fin=(lr.scenes||[]).find(x=>x.type==='finish');
+    if(lr.lap) at(0,()=>cap('🏁 ÚLTIMA VUELTA · VALE DOBLE','#ffd23f'));
+    // 1) todos avanzan o chocan al mismo tiempo
+    at(100,()=>{ const to={}; activeIds(S).forEach(id=>{ to[id]=[carS(S.players[id].pos)].concat(M[id]?[carS(M[id].mid)]:[]); }); groupCam(to); Sound.move(); (wideSc.ids||[]).forEach(id=>{ const m=M[id], c=cars[id]; if(!m||!c) return;
+      c.anim={from:carS(m.from),to:carS(m.mid),t0:performance.now(),dur:1500,trail:m.fast?'nitro':(m.fire?'fire':'smoke')}; if(m.fast) mark(id,'⚡','#2de2e6',1900); }); });
+    if((wideSc.crash||[]).length) at(700,()=>{ wideSc.crash.forEach(id=>{ const c=cars[id]; if(c){ c.crash={t0:performance.now(),quiet:true}; mark(id,'💥','#ff3b5c',1400); } }); Sound.crash(); shake(400); });
+    // 2) todos los poderes al mismo tiempo: solo el ícono junto al carro
+    if(prizes.length){
+      at(CINE.go-300,()=>{ prizes.forEach(sc=>mark(sc.id,POWERS[sc.power].icon,POWERS[sc.power].color,CINE.prize+200)); Sound.itembox(); });
+      at(CINE.go+250,()=>{ let jet=0; prizes.forEach(sc=>{ const c=cars[sc.id]; if(!c) return;
+        if(sc.power==='turbo'||sc.power==='rocket'){ jet=1; c.anim={from:carS(sc.from),to:carS(sc.to),t0:performance.now(),dur:1000,trail:sc.power}; } else if(sc.power==='star') c.starFx=performance.now(); }); if(jet) Sound.rocket(); else Sound.power(); });
+    }
+    // 3) llegada a la meta
+    if(fin){ const T1=D-CINE.outro-FINISH_MS;
+      at(T1,()=>{ camFollow=fin.id; camT.z=2.4; Sound.drum(1.1); });
+      at(T1+1200,()=>{ const c=cars[fin.id]; if(c){ const p=pose(c.s,c.lane); burst(p.x,p.y,'#ffd23f',50,5); burst(p.x,p.y,'#ffffff',30,4); } shake(500); Sound.win(); finishOverlay(fin); });
+      [1700,2300,2900,3500].forEach((dt,j)=>at(T1+dt,()=>{ const c=cars[fin.id]; if(!c) return; const p=pose(c.s,c.lane); burst(p.x+(j%2?-90:90),p.y-60+j*12,['#ff3b5c','#2de2e6','#2ee59d','#8b5cf6'][j],40,4.5); Sound.reveal(); }));
+    }
     at(D-CINE.outro,()=>{ wide(); });
     at(D-80,()=>finalSnap());
   }
   function finalSnap(){ activeIds(S).forEach(id=>{ const c=cars[id]; if(c && Math.abs(c.s-carS(S.players[id].pos))>.5) tweenTo(c,carS(S.players[id].pos),600); }); }
   function playAttack(log,now){
     const steps=[], at=(t,fn)=>steps.push({t:now+t,fn,done:false});
-    const D=atkDuration(log); cine={end:now+D,steps,cap:null,label:'¡ATAQUES!'};
-    const cap=mkCap();
-    at(0,()=>{ wide(); cap('⚔️ ¡Poderes en ejecución!','#ff3b5c'); Sound.alert(); });
-    log.forEach((e,i)=>{
-      const t=ATK.intro+i*ATK.each, v={a:nm(e.by),b:nm(e.target)};
-      if(e.type==='oil'){
-        at(t,()=>{ camFollow=e.by; camT.z=2.1; cap('🛢️ '+line('ink',v),'#c4b5fd'); });
-        at(t+500,()=>{ const c=cars[e.by]; if(!c) return; const p=pose(c.s,c.lane);
-          for(let j=0;j<26;j++){ const a=Math.random()*7,vv=1.5+Math.random()*4; parts.push({x:p.x,y:p.y,vx:Math.cos(a)*vv,vy:Math.sin(a)*vv,life:0,max:120,r:6+Math.random()*9,type:'oil'}); }
-          pop(p.x,p.y-22,'🛢️ ¡SPLASH!','#c4b5fd',true); Sound.splat(); shake(300); });
-        return;
-      }
-      const blue=e.type==='blue'||e.via==='blue', col=blue?'#3d7bff':'#ff3b5c';
-      at(t,()=>{ camFollow=null; const a=cars[e.by], b=cars[e.target];
-        if(a&&b){ const pa=pose(a.s,a.lane), pb=pose(b.s,b.lane), dx=Math.abs(pa.x-pb.x)+260, dy=Math.abs(pa.y-pb.y)+200; camT={x:(pa.x+pb.x)/2,y:(pa.y+pb.y)/2,z:clamp(Math.min(W/dx,H/dy),1,2.1)}; }
-        cap(blue?'💙 '+line('blue',v):e.revenge?'😤 '+line('revenge',v):'🎯 '+line('shot',v),col); bubble(e.by,e.taunt); });
-      at(t+600,()=>{ const a=cars[e.by], b=cars[e.target]; if(a&&b){ projs.push({a,b,t0:performance.now(),dur:blue?950:750,blue}); Sound.shoot(); } });
-      at(t+(blue?1550:1350),()=>{ const b=cars[e.target]; if(!b) return; const p=pose(b.s,b.lane);
-        if(e.type==='blocked'){ burst(p.x,p.y,'#ffd23f',30,4); pop(p.x,p.y-20,'⭐ ¡BLOQUEADO!','#ffd23f',true); Sound.star(); cap('⭐ '+line('blocked',v),'#ffd23f'); }
-        else { burst(p.x,p.y,col,26,5); burst(p.x,p.y,'#ffd23f',16,3); b.crash={t0:performance.now(),quiet:true}; pop(p.x,p.y-20,`💥 −${e.from-e.to}`,col,true); Sound.crash(); shake(blue?700:450);
-          b.anim={from:carS(e.from),to:carS(e.to),t0:performance.now(),dur:1000,trail:'smoke'}; cap('💥 '+line('hit',v),col); } });
+    cine={end:now+atkDuration(log),steps,cap:null,label:'¡ATAQUES!'};
+    const hits=log.filter(e=>e.type!=='oil'), isBlue=e=>e.type==='blue'||e.via==='blue';
+    at(0,()=>{ groupCam(); Sound.alert(); });
+    // todos disparan a la vez
+    at(ATK.intro,()=>{
+      hits.forEach(e=>{ const a=cars[e.by], b=cars[e.target]; if(a&&b) projs.push({a,b,t0:performance.now(),dur:ATK.fly-50,blue:isBlue(e)}); }); if(hits.length) Sound.shoot();
+      log.filter(e=>e.type==='oil').forEach(e=>{ const c=cars[e.by]; if(!c) return; const p=pose(c.s,c.lane); mark(e.by,'🛢️','#c4b5fd',1600); Sound.splat();
+        for(let j=0;j<14;j++){ const a=Math.random()*7,vv=1.5+Math.random()*4; parts.push({x:p.x,y:p.y,vx:Math.cos(a)*vv,vy:Math.sin(a)*vv,life:0,max:90,r:5+Math.random()*7,type:'oil'}); } });
+      const tn=hits.filter(e=>e.taunt); if(tn.length){ const e=pickOne(tn); bubble(e.by,e.taunt); }
     });
-    at(D-ATK.outro,()=>{ wide(); cine.cap=null; });
-    at(D-80,()=>finalSnap());
+    // todos los golpes llegan a la vez (si a alguien le pegan varios, se suma)
+    if(hits.length) at(ATK.intro+ATK.fly,()=>{
+      let boom=0; [...new Set(hits.map(e=>e.target))].forEach(id=>{ const b=cars[id]; if(!b) return; const p=pose(b.s,b.lane), real=hits.filter(e=>e.target===id&&e.type!=='blocked');
+        if(!real.length){ mark(id,'⭐','#ffd23f',1500); burst(p.x,p.y,'#ffd23f',20,4); return; }
+        const from=real[0].from, to=real[real.length-1].to; boom=1; burst(p.x,p.y,'#ff3b5c',20,4); b.crash={t0:performance.now(),quiet:true};
+        pop(p.x,p.y-16,`−${from-to}`,'#ff3b5c',true); b.anim={from:carS(from),to:carS(to),t0:performance.now(),dur:1000,trail:'smoke'}; });
+      if(boom){ Sound.crash(); shake(450); } else Sound.star(); });
+    at(atkDuration(log)-300,()=>wide());
+    at(atkDuration(log)-80,()=>finalSnap());
   }
 
   /* --------- dibujo por cuadro --------- */
@@ -2433,7 +2456,7 @@ const Track = (()=>{
     if(camFollow && cars[camFollow]){ const p=pose(cars[camFollow].s,cars[camFollow].lane); camT.x=p.x; camT.y=p.y; }
     const f=Math.min(1,dt*3.2); cam.x+=(camT.x-cam.x)*f; cam.y+=(camT.y-cam.y)*f; cam.z+=(camT.z-cam.z)*f;
     const hw=W/(2*cam.z), hh=H/(2*cam.z); const cx=clamp(cam.x,hw,W-hw), cy=clamp(cam.y,hh,H-hh);
-    lb+=((cine?1:0)-lb)*Math.min(1,dt*4);
+    lb+=((cine&&cine.cap?1:0)-lb)*Math.min(1,dt*4);
     const sh= now<shakeUntil ? 7*((shakeUntil-now)/500) : 0;
     ctx.setTransform(k,0,0,k,0,0); ctx.clearRect(0,0,W,H);
     ctx.setTransform(k*cam.z,0,0,k*cam.z,k*(W/2-cx*cam.z+(Math.random()-.5)*sh),k*(H/2-cy*cam.z+(Math.random()-.5)*sh));
@@ -2486,16 +2509,10 @@ const Track = (()=>{
       ctx.fillStyle='#fff'; ctx.beginPath(); ctx.roundRect(x-w/2,y-14,w,28,14); ctx.fill(); ctx.beginPath(); ctx.moveTo(p.x-6,y+13); ctx.lineTo(p.x+6,y+13); ctx.lineTo(p.x,y+22); ctx.fill();
       ctx.fillStyle='#111'; ctx.fillText(o.text,x,y+1); ctx.restore(); return true; });
     // cajas de premio
-    list.forEach(([id,c])=>{ if(!c.box) return; const t=now-c.box.t0; if(t>2600){ c.box=null; return; }
-      const P=POWERS[c.box.power];
-      if(t<700){ const q=pose(c.s+20+90*(1-t/700),c.lane); ctx.save(); ctx.translate(q.x,q.y); ctx.rotate(t/150); const hue=(t/3)%360;
-        ctx.shadowColor='#fff'; ctx.shadowBlur=14; ctx.fillStyle=`hsl(${hue},90%,60%)`; ctx.beginPath(); ctx.roundRect(-10,-10,20,20,5); ctx.fill();
-        ctx.shadowBlur=0; ctx.fillStyle='#fff'; ctx.font='900 15px Outfit, system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('?',0,1); ctx.restore(); }
-      else { if(!c.box.burst){ c.box.burst=1; const q=pose(c.s,c.lane); burst(q.x,q.y,'#ffffff',18,3.5); burst(q.x,q.y,'#ffd23f',14,3); }
-        const p=pose(c.s,c.lane), keys=Object.keys(POWERS), ic= t<1400 ? POWERS[keys[Math.floor(t/90)%keys.length]].icon : P.icon, sc=t<1400?1:1+.25*Math.max(0,1-(t-1400)/300);
-        ctx.save(); ctx.translate(p.x,p.y-34); ctx.scale(sc,sc); ctx.shadowColor=t<1400?'#fff':P.color; ctx.shadowBlur=t<1400?8:22; ctx.fillStyle='rgba(10,12,20,.9)'; ctx.beginPath(); ctx.arc(0,0,17,0,7); ctx.fill();
-        ctx.lineWidth=2.5; ctx.strokeStyle=t<1400?'#fff':P.color; ctx.stroke(); ctx.shadowBlur=0; ctx.font='20px system-ui, "Apple Color Emoji","Segoe UI Emoji"'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(ic,0,1); ctx.restore(); }
-    });
+    list.forEach(([id,c])=>{ const q=c.mark; if(!q) return; const t=(now-q.t0)/q.dur; if(t>=1){ c.mark=null; return; }
+      const p=pose(c.s,c.lane), d=CAR_L/2+13, x=p.x+Math.cos(p.a)*d, y=p.y+Math.sin(p.a)*d, z=1+.5*Math.max(0,1-(now-q.t0)/220);
+      ctx.save(); ctx.globalAlpha=t<.85?1:(1-t)/.15; ctx.translate(x,y); ctx.scale(z,z); ctx.fillStyle='rgba(8,10,18,.92)'; ctx.beginPath(); ctx.arc(0,0,12,0,7); ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=q.color; ctx.stroke();
+      ctx.font='15px system-ui, "Apple Color Emoji","Segoe UI Emoji"'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='#fff'; ctx.fillText(q.icon,0,1); ctx.restore(); });
     // proyectiles
     projs=projs.filter(o=>{ const t=(now-o.t0)/o.dur; if(t>=1) return false;
       const a=pose(o.a.s,o.a.lane), b=pose(o.b.s,o.b.lane), x=a.x+(b.x-a.x)*t, y=a.y+(b.y-a.y)*t-Math.sin(Math.PI*t)*(o.blue?140:60);
@@ -2541,7 +2558,9 @@ const Board = (()=>{
     const s=S, now=Clock.now(), secs=Math.max(0,Math.ceil((s.deadlineAt-(s.paused?s.pausedAt:now))/1000)), n=activeIds(s).length;
     const lap= s.lastLapStart && s.round>=s.lastLapStart ? '🏁 ÚLTIMA VUELTA · ' : '';
     switch(s.phase){
-      case 'lobby': return [n?'Sala abierta · ¡únanse!':'Esperando jugadores…',`<b>${n}</b>/${MAX_PLAYERS} en la pista`];
+      case 'lobby': if(s.gate){ const on=activeIds(s).filter(id=>engineOn(s,s.players[id])).length;
+          return s.gate.stage==='wait' ? ['🔥 ¡Prendan motores!',`<b>${Math.max(0,Math.ceil((s.gate.until-now)/1000))}s</b> · ${on}/${n} listos`] : ['✅ Carros en la pista',`<b>${n}</b> listos`]; }
+        return [n?'Sala abierta · ¡únanse!':'Esperando jugadores…',`<b>${n}</b>/${MAX_PLAYERS} en la sala`];
       case 'countdown': return ['¡Prepárense!',''];
       case 'go': {
         const el=now-s.goStartAt, show=LEAD_MS+s.seqLen*s.stepMs;
@@ -2549,11 +2568,11 @@ const Board = (()=>{
         const oil=(s.oil||[]).length?` · 🛢️ tinta de ${esc(names(s.oil))}`:'';
         return el<show ? [`${lap}Ronda ${s.round} · 👀 Memoricen`,`<b>${s.seqLen}</b> colores${oil}`] : [`${lap}Ronda ${s.round} · ¡Repitan!`,`listos <b>${a}/${(s.roster||[]).length}</b> · <b>${secs}s</b>${oil}`];
       }
-      case 'results': return [`🎬 ${lap}Ronda ${s.round} · Repetición`,''];
+      case 'results': return [`🎬 ${lap}Ronda ${s.round}`,''];
       case 'standings': return ['Posiciones',`ronda ${s.round}`];
       case 'question': return [s.askLeader?'👑 Pregunta para el líder':'🎤 Momento estelar',''];
       case 'trivia': return ['🕵️ ¿Quién es quién?', s.trivia&&s.trivia.stage==='vote'?`<b>${secs}s</b>`:''];
-      case 'attack': return ['⚔️ ¡Poderes en ejecución!','la ronda arranca enseguida'];
+      case 'attack': return ['⚔️ ¡Ataques!',''];
       case 'finished': return ['🏁 ¡Carrera terminada!',''];
     }
     return ['',''];
@@ -2584,18 +2603,25 @@ const Board = (()=>{
   function renderSide(){
     const s=S, list=ranked(s);
     if(s.phase==='lobby'){
+      const g=s.gate, out=g?(g.out||[]).filter(nm=>!list.some(p=>p.name===nm)):[];
       $('bSide').innerHTML=`
-        <div class="lobby-hint">🔗 Abran <b>este mismo enlace</b>, entren a <b>START → JUGADOR</b> y armen su carro.</div>
+        <div class="lobby-hint">${!g?'🔗 Abran <b>este mismo enlace</b>, entren a <b>START → JUGADOR</b> y armen su carro.':g.stage==='wait'?'🔑 Toquen <b>Prender motores</b> en su pantalla.':`🙋 ¿Tu carro no está en la pista? <b>Vuelve a abrir el enlace y entra.</b>${out.length?`<br>Salieron: ${esc(out.join(', '))}`:''}`}</div>
         <div class="side-h"><span>Pilotos</span><span>${list.length}/${MAX_PLAYERS}</span></div>
-        <div class="plist">${list.length? list.map(p=>row(p,'',true)).join('') : '<div class="empty">Aún no hay nadie en la pista…</div>'}</div>
-        <div class="rules">
-          <div><i>🧠</i>Memoricen y repitan · <b>+3</b> · NITRO <b>+1</b> · 🔥 racha <b>+1</b></div>
-          <div><i>🎁</i>Cajas: 🛢️ 🎯 💙 🚀 ⭐ 🔥 · 😤 venganza</div>
-          <div><i>🎲</i>Mientras esperan, apuestan quién choca</div>
-          <div><i>🎤</i>Momento estelar: pregunta o 2 verdades 1 mentira</div>
-          <div><i>🏁</i>Gana quien cruce primero la meta · última vuelta: todo vale doble</div>
-        </div>
-        <button class="btn primary big wide" id="startBtn" ${list.length?'':'disabled'}>🏁 ¡Arrancar carrera!</button>`;
+        <div class="plist">${list.length? list.map(p=>row(p,'',true)).join('') : '<div class="empty">Aún no hay nadie en la sala…</div>'}</div>
+        ${g?'':`<div class="rules">
+          <div class="side-h"><span>¿Cómo se juega?</span></div>
+          <div><i>🧠</i><span>Repitan los colores: <b>+3</b></span></div>
+          <div><i>⚡</i><span>El más rápido: <b>+1</b> extra</span></div>
+          <div><i>🎁</i><span>Cajas sorpresa: ayudan o atacan</span></div>
+          <div><i>🎤</i><span>Los de atrás responden preguntas</span></div>
+          <div><i>🏁</i><span>Gana el primero en llegar a la meta</span></div>
+        </div>`}
+        <div class="side-acts">
+          ${g?'':`<button class="btn go big wide" id="callBtn" ${list.length?'':'disabled'}>🚗 Entrar carros</button>`}
+          <button class="btn primary big wide" id="startBtn" ${g&&g.stage==='ready'&&list.length?'':'disabled'}>🏁 Iniciar carrera</button>
+        </div>`;
+      { const bs=$('bSide'), ru=bs.querySelector('.rules'); if(ru && bs.scrollHeight>bs.clientHeight+2) ru.remove(); } // si no caben completas, no se muestran cortadas
+      if($('callBtn')) $('callBtn').onclick=()=>{ Sound.coin(); Host.callCars(); };
       $('startBtn').onclick=()=>{ Sound.coin(); Host.start(); };
     }else{
       const lr=s.lastResults;
@@ -2617,6 +2643,7 @@ const Board = (()=>{
   function row(p,rank,lobby){
     const s=S, col=colorOf(p.color), sh=(p.shield||0)>=Math.max(1,s.round)?' ⭐':'', oil=(s.phase==='go'&&(s.oil||[]).includes(p.id))?' 🛢️':'', fire=(p.streak||0)>=STREAK_AT?` 🔥${p.streak}`:'';
     let st='';
+    if(lobby && s.gate) st=engineOn(s,p)?'<span class="st done">🔥 listo</span>':'<span class="st wait">…</span>';
     if(!lobby){
       if(s.phase==='go' && (s.roster||[]).includes(p.id)) st= (p.res&&p.res.go===s.goId)?'<span class="st done">✓ listo</span>':'<span class="st wait">…</span>';
       else if(s.phase==='results') st='<span class="st wait">🎬</span>';
@@ -2626,9 +2653,9 @@ const Board = (()=>{
     return `<div class="row ${rank===1&&p.pos>0?'lead':''}">
       <div class="rk">${lobby?'':rank}</div><div class="mc">${carSVG(p.model,p.color)}</div>
       <div style="min-width:0"><div class="nm">${esc(p.name)}${sh}${oil}${fire}</div>${lobby?`<div class="mute" style="font-size:13px">${esc(p.members?p.members.map(m=>m.name).join(' · '):p.city||MODELS[p.model].name)}</div>`:`<div class="bar"><i style="width:${100*p.pos/s.trackLen}%;background:${col}"></i></div>`}</div>
-      ${lobby?`<button class="x" data-kick="${p.id}" title="Quitar">✕</button>`:st}</div>`;
+      ${lobby&&!(s.gate&&s.gate.stage==='wait')?`<button class="x" data-kick="${p.id}" title="Quitar">✕</button>`:st}</div>`;
   }
-  const carCard=(id,i)=>{ const p=S.players[id]||{}; return `<div class="ask-car"><div class="ac" style="animation-delay:${i*150}ms">${carSVG(p.model||0,p.color||'red')}</div>${esc(p.name||'')}</div>`; };
+  const carCard=id=>{ const p=S.players[id]||{}, ms=(p.members||[]).map(m=>m.name).join(' · '); return `<div class="ask-car"><div class="ac">${carSVG(p.model||0,p.color||'red')}</div><div>${esc(p.name||'')}${ms?`<small>${esc(ms)}</small>`:''}</div></div>`; };
 
   function overlays(){
     const s=S, lr=s.lastResults||{};
@@ -2666,14 +2693,14 @@ const Board = (()=>{
       const key=ids.join(',')+'|'+s.question+'|'+qt+'|'+(tv.stage||'')+'|'+(s.passed||[]).join(',');
       if(qShown!==key){
         const fresh=!qShown.startsWith(ids.join(',')+'|') || !qShown.includes('|'+(s.qType||'q')+'|'); qShown=key;
-        const passed=(s.passed||[]).length?`🃏 ${esc(names(s.passed))} usó su comodín`:'';
-        if(fresh) $('askCars').innerHTML=ids.map(carCard).join('')+(ids.length?`<div class="raise">🙋 ${ids.length>1?'¡Levanten la mano para que los conozcamos!':'¡Levanta la mano para que te conozcamos!'}</div>`:'');
+
+        if(fresh) $('askCars').innerHTML=ids.map(carCard).join('');
         const badge=$('qBadge'); badge.className='q-badge'+(s.askLeader?' lead':qt!=='q'?' reto':'');
-        badge.textContent= s.askLeader?'👑 ¡PREGUNTA PARA EL LÍDER!' : qt==='reto'?'🎭 ¡RETO!' : qt==='tvm'?'🤥 ¡DOS VERDADES Y UNA MENTIRA!' : '🎤 ¡MOMENTO ESTELAR!';
+        badge.textContent= s.askLeader?'👑 Pregunta para el líder' : qt==='reto'?'🎭 ¡RETO!' : qt==='tvm'?'🤥 Dos verdades y una mentira' : (ids.length>1?'🎤 Les toca responder':'🎤 Te toca responder');
         $('tvmBoard').classList.add('hidden'); $('qSwap').classList.toggle('hidden', !(ids.length && qt==='q' && (s.qSwaps||0)<MAX_SWAPS));
         if(qt==='q' && (s.qSwaps||0)>0 && swapShown!==s.goId+'|'+s.qSwaps){ swapShown=s.goId+'|'+s.qSwaps; const t=$('qText'); t.classList.remove('swapin'); void t.offsetWidth; t.classList.add('swapin'); Sound.reveal(); }
-        { const act=activeIds(s), spoke=act.filter(id=>(s.players[id].qCount||0)>0||ids.includes(id)).length; $('qAlso').innerHTML=(passed?passed+'<br>':'')+`🎤 Ya se presentaron <b>${spoke}/${act.length}</b>`; }
-        if(!ids.length){ $('qWho').innerHTML='¡Comodín!'; $('qText').textContent='Se salvó esta vez 😏'; $('qContinue').textContent='Siguiente ronda ▶'; }
+        $('qAlso').innerHTML='';
+        if(!ids.length){ $('qWho').innerHTML=''; $('qText').textContent='El grupo ya no está en la sala'; $('qContinue').textContent='Siguiente ronda ▶'; }
         else if(qt==='tvm'){
           $('qWho').innerHTML=`<b>${esc(names(ids))}</b> dice 3 cosas sobre sí: 2 verdades y 1 mentira`;
           $('qText').textContent= tv.stage==='tell'?'Escuchen bien: 1… 2… 3…' : tv.stage==='vote'?'🗳️ ¿Cuál es la mentira? ¡Voten ya!' : (tv.fooled?`😈 ¡${names(ids)} engañó al salón! +2`:'🕵️ ¡El salón lo descubrió!');
@@ -2685,7 +2712,7 @@ const Board = (()=>{
           }
           $('qContinue').textContent= tv.stage==='tell'?'🗳️ Abrir votación' : tv.stage==='vote'?'👀 Revelar la mentira' : ((s.pending||[]).length?'Siguiente ronda ▶ ⚔️':'Siguiente ronda ▶');
         } else {
-          $('qWho').innerHTML = qt==='reto' ? (ids.length>1?'El mismo reto para todos:':'Tu reto:') : (ids.length>1?'La misma pregunta para todos · respondan <b>cada uno</b> en voz alta:':'Responde en voz alta:');
+          $('qWho').innerHTML='';
           $('qText').textContent=s.question;
           $('qContinue').textContent=(s.pending||[]).length?'Siguiente ronda ▶ ⚔️':'Siguiente ronda ▶';
         }
@@ -2761,7 +2788,7 @@ const Board = (()=>{
     if(!$('board').classList.contains('on')) showScreen('board');
     const s=S;
     Track.sync(s);
-    const key=s.phase+'|'+s.round+'|'+JSON.stringify(ranked(s).map(p=>[p.id,p.pos,p.res,p.name,p.model,p.color,p.shield,p.streak]))+'|'+s.trackLen;
+    const key=s.phase+'|'+s.round+'|'+JSON.stringify(ranked(s).map(p=>[p.id,p.pos,p.res,p.name,p.model,p.color,p.shield,p.streak,p.eng]))+'|'+s.trackLen+'|'+(s.gate?s.gate.id+s.gate.stage:'');
     if(key!==sideKey){ sideKey=key; renderSide(); }
     overlays();
     if(prevPhase!==s.phase){ if(s.phase==='go') Sound.alert(); prevPhase=s.phase; }
