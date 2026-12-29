@@ -1,4 +1,4 @@
-<!-- SIMÓN RACE v1.71 -->
+<!-- SIMÓN RACE v1.73 -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -762,7 +762,6 @@ button *{pointer-events:none}
       <button class="px-btn" data-role="teacher"><span class="caret">▶</span>PROFESOR<small>PROYECTA LA PISTA</small></button>
     </div>
   </div>
-  <div class="intro-credit">© 2026 ARLEY CALDERÓN · UNIVERSIDAD DE LA SABANA</div>
   <div id="fatal" class="fatal hidden"></div>
 </section>
 
@@ -953,7 +952,7 @@ button *{pointer-events:none}
 <div id="lockUI" class="lock-ui hidden"></div>
 <div id="toast" class="toast"></div>
 <button id="soundBtn" class="sound-btn" title="Sonido">🔊</button>
-<div class="ver">Simón Race v1.71 <b id="roomId"></b><br>Arley Calderón · Universidad de La Sabana</div>
+<div class="ver">Simón Race v1.73 <b id="roomId"></b><br>Arley Calderón · Universidad de La Sabana</div>
 
 <script>
 // cronómetro propio: si el equipo corrige o cambia su hora a mitad del juego, los tiempos no saltan
@@ -1033,8 +1032,8 @@ const ROCKET = 5;          // cohete (solo el último)
 const BLUE = 3;            // retrocede el líder con el caparazón azul
 const STREAK_AT = 3;       // aciertos seguidos para "en llamas" (+1)
 const FAR_BEHIND = 10;       // casillas detrás del primero para considerarse muy atrás
-const POWER_CHANCE = 0.65; // probabilidad de caja de premio al acertar
-const HARD_MORE=2, HARD_SPEED=.85; // al que puede ganar: colores de más y velocidad
+const POWER_FIRST = 0.2, POWER_LAST = 0.7; // probabilidad de premio al acertar: del primero al último
+const SEQ_MAX=7, HARD_MORE=2, HARD_SPEED=.85; // al que puede ganar: colores de más y velocidad
 const LEAD_MS = 1200;
 const LIGHT_STEP=380, FLAG_MS=780; // luces y bandera agitada en verde
 const LIGHTS_MS = 4*LIGHT_STEP+FLAG_MS;     // semáforo antes de cada Simón (la ronda 1 ya trae el del arranque)
@@ -1068,9 +1067,9 @@ const MOVIE_MS = 5950;      // corto 3D: 0,65 s de clavado hacia el carro + 5,2 
 const movieOf=lr=>((lr&&lr.scenes)||[]).find(x=>x.type==='movie3d');
 // en qué momento de la película pasa cada cosa (ms después del 3·2·1)
 const STAR_HIT=[450,1150];
-const cineTimes=lr=>{ const z=cinePrizes(lr), GO=CINE.go+(movieOf(lr)?MOVIE_MS:0); return {M0:CINE.go-250, GO, T0:GO+1300, A0:GO+(z.length?CINE.prize-700:200)+(z.some(x=>x.power==='star')?STAR_MS:0)}; };
+const cineTimes=lr=>{ const z=restPrizes(lr), GO=CINE.go+(movieOf(lr)?MOVIE_MS:0); return {M0:CINE.go-250, GO, T0:GO+1300, A0:GO+(z.length?CINE.prize-700:200)+(z.some(x=>x.power==='star')?STAR_MS:0)}; };
 const INK_MS = 1200;        // tiempo extra para la tinta gigante contra el vidrio
-const hasInk=lr=>cineAtk(lr).some(e=>e.type==='oil');
+const hasInk=lr=>restAtk(lr).some(e=>e.type==='oil');
 const cineAtk=lr=>(((lr&&lr.scenes)||[]).find(x=>x.type==='attacks')||{}).log||[];
 const CINE = {intro:1500, go:2300, prize:1700, outro:300};  // todos avanzan a la vez → todos los poderes a la vez
 const ATK = {intro:300, fly:850, hit:1500};     // todos los ataques a la vez
@@ -1186,8 +1185,13 @@ const AWARDS_EXTRA = [
   {icon:'🐉',t:'Dragón dormido',d:'Cuidado cuando despierte'},{icon:'🎈',t:'Liviano',d:'Flotó por la pista'}
 ];
 function st(p){ return Object.assign({shots:0,hits:0,nitros:0,triviaOk:0,betsWon:0,streakMax:0,led:0,revenges:0},(p&&p.stats)||{}); }
+// premio y ataque que ya se vieron en el corto; lo demás sí se anima en el tablero
+const mvAtk=lr=>{ const m=movieOf(lr); return m?cineAtk(lr).find(e=>e.by===m.id&&e.type===m.power&&(m.power==='oil'||e.target===(m.foes||[])[0]))||null:null; };
+const isMvPrize=(lr,z)=>{ const m=movieOf(lr); return !!m&&z.id===m.id&&z.power===m.power; };
+const restAtk=lr=>{ const x=mvAtk(lr); return cineAtk(lr).filter(e=>e!==x); };
+const restPrizes=lr=>cinePrizes(lr).filter(z=>!isMvPrize(lr,z));
 const cinePrizes=lr=>((lr&&lr.scenes)||[]).filter(x=>x.type==='prize');
-function cineDuration(lr){ return CINE.intro + CINE.go + (cinePrizes(lr).length?CINE.prize:0) + (cinePrizes(lr).some(x=>x.power==='star')?STAR_MS:0) + (cineAtk(lr).length?ATK_MS:0) + (hasInk(lr)?INK_MS:0) + (movieOf(lr)?MOVIE_MS:0) + CINE.outro + (lr&&lr.finished?FINISH_MS:0); }
+function cineDuration(lr){ return CINE.intro + CINE.go + (restPrizes(lr).length?CINE.prize:0) + (restPrizes(lr).some(x=>x.power==='star')?STAR_MS:0) + (restAtk(lr).length?ATK_MS:0) + (hasInk(lr)?INK_MS:0) + (movieOf(lr)?MOVIE_MS:0) + CINE.outro + (lr&&lr.finished?FINISH_MS:0); }
 function atkDuration(){ return ATK.intro+ATK.fly+ATK.hit; }
 const awardStep = n => n>12 ? Math.max(450,Math.round(14000/n)) : AWARD_MS; // con muchos jugadores la ceremonia va más rápido
 function awardsDuration(n){ return 2600 + n*awardStep(n) + 2200; }
@@ -2698,25 +2702,25 @@ const Player = (()=>{
   function mirView(){ setView('vWait'); head(mir.title,mir.sub); }
   function mirror(lr){
     if(mir.go===lr.goId) return; mirOff(); mir={go:lr.goId,t:[]}; if(liveGo!==lr.goId) return; // recién recargó: no sabe en qué va la película
-    const T=cineTimes(lr), z=cinePrizes(lr), mv=movieOf(lr), atk=cineAtk(lr), ev=[], on=(t,e)=>ev.push(Object.assign({at:CINE.intro+t},e)), nm=nameOf, cs=n=>`${n} casilla${n===1?'':'s'}`;
+    const T=cineTimes(lr), z=cinePrizes(lr), mv=movieOf(lr), atk=cineAtk(lr), mvE=mvAtk(lr), B=T.M0+650, ev=[], on=(t,e)=>ev.push(Object.assign({at:CINE.intro+t},e)), nm=nameOf, cs=n=>`${n} casilla${n===1?'':'s'}`;
     const spark=(c,n)=>Array.from({length:n||12},(_,i)=>{ const a=Math.random()*6.283, d=60+rnd(70); return `<i class="m-sp" style="--dx:${Math.round(Math.cos(a)*d)}px;--dy:${Math.round(Math.sin(a)*d)}px;background:${Array.isArray(c)?c[i%c.length]:c}"></i>`; }).join('');
     const hit=()=>Sound.crash(), RB=['#ff3b5c','#ffd23f','#2ee59d','#2de2e6','#8b5cf6'];
     const m=(lr.moves||{})[myId]; if(m&&m.ok&&m.mid>m.from) on(100,{t:`🏁 ¡Avanzas ${cs(m.mid-m.from)}!`,c:['m-go'],n:m.mid-m.from,snd:()=>{ Sound.tone(110,1.1,'sawtooth',.05,0,300); Sound.noise(.6,.03); }});
     if(mv&&mv.id===myId) on(T.M0,{t:'🎬 ¡Eres tú! Mira el tablero',c:['m-star'],v:[40,40,40]});
     z.filter(x=>x.id===myId).forEach(x=>{
-      if(x.power==='turbo'||x.power==='rocket') on(T.GO+250,{t:`${POWERS[x.power].icon} ¡${POWERS[x.power].name}!`,c:['m-go','m-fire'],n:x.to-x.from,snd:()=>{ Sound.tone(120,1.1,'sawtooth',.07,0,900); Sound.noise(.8,.07); },v:[200]});
-      if(x.power==='star'){ const h=(x.hits||[]).map(y=>nm(y.id)); on(T.T0,{t:h.length?`⭐ ¡Golpeas a ${h.join(' y ')}!`:'⭐ ¡Estrellita!',c:['m-star','m-ram'],n:x.to-x.from,f:spark(RB,16),snd:()=>[523,659,784,1047].forEach((q,i)=>Sound.tone(q,.12,'square',.05,i*.08))}); } });
-    z.filter(x=>x.power==='star').forEach(x=>(x.hits||[]).forEach((h,i)=>{ if(h.id===myId) on(T.T0+STAR_HIT[i],{t:`⭐ ¡${nm(x.id)} te golpeó!`,c:['m-hit'],n:h.to-h.from,f:spark(RB,18),snd:hit,v:[150,60,250]}); }));
-    atk.forEach(e=>{
+      if(x.power==='turbo'||x.power==='rocket') on(isMvPrize(lr,x)?B+2300:T.GO+250,{t:`${POWERS[x.power].icon} ¡${POWERS[x.power].name}!`,c:['m-go','m-fire'],n:x.to-x.from,snd:()=>{ Sound.tone(120,1.1,'sawtooth',.07,0,900); Sound.noise(.8,.07); },v:[200]});
+      if(x.power==='star'){ const h=(x.hits||[]).map(y=>nm(y.id)); on(isMvPrize(lr,x)?B+2050:T.T0,{t:h.length?`⭐ ¡Golpeas a ${h.join(' y ')}!`:'⭐ ¡Estrellita!',c:['m-star','m-ram'],n:x.to-x.from,f:spark(RB,16),snd:()=>[523,659,784,1047].forEach((q,i)=>Sound.tone(q,.12,'square',.05,i*.08))}); } });
+    z.filter(x=>x.power==='star').forEach(x=>(x.hits||[]).forEach((h,i)=>{ if(h.id===myId) on(isMvPrize(lr,x)?B+2700+i*500:T.T0+STAR_HIT[i],{t:`⭐ ¡${nm(x.id)} te golpeó!`,c:['m-hit'],n:h.to-h.from,f:spark(RB,18),snd:hit,v:[150,60,250]}); }));
+    atk.forEach(e=>{ const in3=e===mvE, tA=in3?B+2200:T.A0, tH=in3?B+({shot:3600,blue:4250,oil:2800})[e.type]:T.A0+900;
       if(e.type==='oil'){ const all=e.targets||[];
-        if(e.by===myId&&all.length) on(T.A0,{t:`🛢️ ¡Le tiras tinta a ${all.length===1?nm(all[0]):'todos'}!`,c:['m-throw'],snd:()=>Sound.tone(130,.3,'sine',.2,0,40)});
-        if(all.includes(myId)) on(T.A0+900,{t:`🛢️ ¡${nm(e.by)} te tiró tinta!`,c:['m-ink'],f:inkSpots(),snd:()=>{ Sound.noise(.25,.14); Sound.tone(200,.3,'sine',.16,0,50); },v:[120,50,80]}); return; }
+        if(e.by===myId&&all.length) on(tA,{t:`🛢️ ¡Le tiras tinta a ${all.length===1?nm(all[0]):'todos'}!`,c:['m-throw'],snd:()=>Sound.tone(130,.3,'sine',.2,0,40)});
+        if(all.includes(myId)) on(tH,{t:`🛢️ ¡${nm(e.by)} te tiró tinta!`,c:['m-ink'],f:inkSpots(),snd:()=>{ Sound.noise(.25,.14); Sound.tone(200,.3,'sine',.16,0,50); },v:[120,50,80]}); return; }
       const blue=(e.via||e.type)==='blue', ic=blue?'💙':'🏹';
-      if(e.by===myId) on(T.A0,{t:`${ic} ¡Le disparas a ${nm(e.target)}!`,c:['m-throw'],snd:()=>Sound.tone(900,.25,'square',.05,0,200)});
+      if(e.by===myId) on(tA,{t:`${ic} ¡Le disparas a ${nm(e.target)}!`,c:['m-throw'],snd:()=>Sound.tone(900,.25,'square',.05,0,200)});
       if(e.target!==myId) return;
-      if(e.type==='blocked') on(T.A0+900,{t:'⭐ ¡Te salvó la estrellita!',s:`${nm(e.by)} no te hizo nada`,c:['m-star'],f:spark('#ffd23f'),snd:()=>Sound.tone(1047,.3,'square',.05,0,1500)});
-      else if(blue) on(T.A0+900,{t:`💙 ¡${nm(e.by)} te dio con el caparazón!`,c:['m-hit'],n:e.to-e.from,f:'<div class="m-boom"></div>'+spark('#3d7bff',18),snd:hit,v:[200,60,300]});
-      else on(T.A0+900,{t:`🏹 ¡${nm(e.by)} te disparó!`,s:'La próxima ronda no juegas',c:['m-hit','m-arrow'],f:arrowSVG,snd:hit,v:[200,60,300]});
+      if(e.type==='blocked') on(tH,{t:'⭐ ¡Te salvó la estrellita!',s:`${nm(e.by)} no te hizo nada`,c:['m-star'],f:spark('#ffd23f'),snd:()=>Sound.tone(1047,.3,'square',.05,0,1500)});
+      else if(blue) on(tH,{t:`💙 ¡${nm(e.by)} te dio con el caparazón!`,c:['m-hit'],n:e.to-e.from,f:'<div class="m-boom"></div>'+spark('#3d7bff',18),snd:hit,v:[200,60,300]});
+      else on(tH,{t:`🏹 ¡${nm(e.by)} te disparó!`,s:'La próxima ronda no juegas',c:['m-hit','m-arrow'],f:arrowSVG,snd:hit,v:[200,60,300]});
     });
     // si varias cosas pasan a la vez, se alcanzan a leer una por una
     let last=-1e9; ev.sort((a,b)=>a.at-b.at).forEach(e=>{ e.at=Math.max(e.at,last+800); last=e.at; mir.t.push(setTimeout(()=>{ if(mir.go===lr.goId&&S.phase==='results'&&S.goId===lr.goId&&myRole==='player') safe('espejo',()=>mirShow(e)); },e.at)); });
@@ -2767,7 +2771,7 @@ const Player = (()=>{
   async function runSim(again){
     const my=++token, tries=sim&&sim.goId===S.goId?sim.tries||0:0;
     if((me()||{}).miss) upd({['players.'+myId+'.miss']:0});
-    const hard=hardFor(), seq=mySeq(), step=Math.round(S.stepMs*(hard?HARD_SPEED:1)), inputMs=S.inputMs+(hard?HARD_MORE*1200:0);
+    const hard=hardFor(), seq=mySeq(), step=Math.round(S.stepMs*(hard?HARD_SPEED:1)), inputMs=S.inputMs+(hard?(S.extra||[]).length*1200:0);
     sim={goId:S.goId,seq,idx:0,done:false,tries}; busyUntil=0; prizeOff(); clearMarks(); lockUI(true);
     setView('vSimon'); $('simon').classList.add('locked'); $('simon').classList.remove('input');
     $('tFill').style.transition='none'; $('tFill').style.transform='scaleX(1)';
@@ -2812,7 +2816,9 @@ const Player = (()=>{
     const rs=ranked(S).filter(p=>(S.roster||[]).includes(p.id)), n=rs.length, i=rs.findIndex(p=>p.id===myId);
     const f=n>1?i/(n-1):0, lead=i===0, last=n>1&&i===n-1&&rs[0].pos>me().pos;
     const far=last&&rs[0].pos-me().pos>=FAR_BEHIND; // el último muy atrás: casi siempre premio y casi siempre cohete
-    if(Math.random()>=(far?.95:S.round<=3?.85:POWER_CHANCE)) return null; // en las primeras rondas casi siempre hay premio
+    // el primero saca poco y el último bastante; si todos van empatados, la mitad
+    const ahead=rs.filter(p=>p.pos>me().pos).length, tied=rs.every(p=>p.pos===me().pos), back=n<2||tied?.5:ahead/(n-1);
+    if(Math.random()>=(far?.95:POWER_FIRST+(POWER_LAST-POWER_FIRST)*back)) return null;
     let pool= f<.34 ? [['oil',4],['star',3],['shot',2],['turbo',.5]]
             : f<.67 ? [['shot',3],['oil',2],['star',2],['turbo',2],['blue',1.5]]
             :         [['turbo',3],['blue',3],['shot',2],['star',1]];
@@ -3070,16 +3076,16 @@ const Host = (()=>{
       if(s.phase==='go') upd({phase:'standings',lastResults:null,askNext:[],pending:[],hurt:{},deadlineAt:Clock.now()+STANDINGS_MS});
       else upd(Object.assign(goObj(s),{pending:[],hurt:{}})); } };
   // lo máximo que puede durar cada fase aunque la hora esté mal; pasado eso, avanza sola
-  const maxMs=s=>({countdown:COUNTDOWN_MS,attack:9000,go:leadOf(s.round,s.oil)+s.seqLen*s.stepMs+(s.inputMs||0)+((s.hard||[]).length?HARD_MORE*(s.stepMs+1200):0)+LATE_MS,results:cineDuration(s.lastResults||{}),standings:STANDINGS_MS,trivia:TRIVIA_MS})[s.phase];
+  const maxMs=s=>({countdown:COUNTDOWN_MS,attack:9000,go:leadOf(s.round,s.oil)+s.seqLen*s.stepMs+(s.inputMs||0)+((s.hard||[]).length?(s.extra||[]).length*(s.stepMs+1200):0)+LATE_MS,results:cineDuration(s.lastResults||{}),standings:STANDINGS_MS,trivia:TRIVIA_MS})[s.phase];
   let phKey='', phAt=0, enterAt=0;
   const keyOf=s=>[s.phase,s.round,s.goId,s.attackId||0,s.triviaId||0,(s.trivia&&s.trivia.stage)||'',(s.tvm&&s.tvm.stage)||''].join('|');
   const P=(s,id)=>s.players[id];
   function goObj(s){
     const round=(s.round||0)+1;
     /* Dificultad suave y con techo (es para conocerse, no para sacar gente):
-       r1-3: 3 colores · r4-8: 4 · r9 en adelante: 5 (máximo).
+       r1-2: 3 colores · r3-5: 4 · r6-8: 5 · r9-11: 6 · r12 en adelante: 7 (máximo, también para quien puede ganar).
        Se mezclan 4 botones, luego 5 y máximo 6; la velocidad casi no cambia. */
-    const seqLen= round<=3?3 : round<=8?4 : 5, poolN= round<=5?4 : round<=10?5 : 6;
+    const seqLen= round<=2?3 : round<=5?4 : round<=8?5 : round<=11?6 : SEQ_MAX, poolN= round<=5?4 : round<=10?5 : 6;
     const stepMs=Math.max(680,820-round*12), inputMs=4500+seqLen*1200;
     const pool=shuffle([0,1,2,3,4,5,6,7,8]).slice(0,poolN);
     const seq=[]; for(let i=0;i<seqLen;i++){ let v; do{v=pool[rnd(poolN)];}while(i>0&&v===seq[i-1]&&Math.random()<.8); seq.push(v); }
@@ -3090,9 +3096,9 @@ const Host = (()=>{
     let roster=activeIds(s).filter(id=>!down[id]); if(!roster.length){ roster=activeIds(s); down={}; }
     // quien puede cruzar la meta con esta jugada: 2 colores más y un poco más rápido
     const mult=lastLapStart?2:1, hard=roster.filter(id=>{ const q=P(s,id); return q.pos+(MOVE+NITRO+((q.streak||0)+1>=STREAK_AT?1:0))*mult>=s.trackLen; });
-    const extra=[]; for(let i=0;i<HARD_MORE;i++){ const pv=i?extra[i-1]:seq[seqLen-1]; let v; do{v=pool[rnd(poolN)];}while(v===pv); extra.push(v); }
+    const more=Math.min(HARD_MORE,SEQ_MAX-seqLen), extra=[]; for(let i=0;i<more;i++){ const pv=i?extra[i-1]:seq[seqLen-1]; let v; do{v=pool[rnd(poolN)];}while(v===pv); extra.push(v); }
     return {hard,extra,down,hurt:{},phase:'go',round,seqLen,stepMs,inputMs,sequence:seq,goId:(s.goId||0)+1,roster,goStartAt:now,lastLapStart,
-      deadlineAt:now+leadOf(round,s.oilNext)+(seqLen+(hard.length?HARD_MORE:0))*stepMs+inputMs+(hard.length?HARD_MORE*1200:0)+LATE_MS,
+      deadlineAt:now+leadOf(round,s.oilNext)+(seqLen+(hard.length?more:0))*stepMs+inputMs+(hard.length?more*1200:0)+LATE_MS,
       oil:(s.oilNext||[]).filter(id=>P(s,id)&&!P(s,id).removed),oilNext:[],askIds:[],askNext:[],question:'',passed:[],pass:{},tvm:null,trivia:null};
   }
   // llamar otra vez conserva el mismo id: quien ya prendió no tiene que repetirlo
@@ -3530,8 +3536,8 @@ const trackPt=(s,lane)=>({s:s-Math.floor((lane+.001)/12)*46,o:laneOff(lane+.0001
   const mark=(id,icon,color,dur)=>{ const c=cars[id]; if(c) c.mark={icon,color,t0:performance.now(),dur:dur||1700}; };
   function playCine(lr,now){
     const steps=[], at=(t,fn)=>steps.push({t:now+CINE.intro+t,fn,done:false});
-    const D=cineDuration(lr)-CINE.intro, M=lr.moves||{}, prizes=cinePrizes(lr); cine={end:now+CINE.intro+D,steps,cap:null,label:'RONDA '+lr.round};
-    const mv=movieOf(lr), {GO,T0,A0}=cineTimes(lr);
+    const D=cineDuration(lr)-CINE.intro, M=lr.moves||{}, prizes=restPrizes(lr); cine={end:now+CINE.intro+D,steps,cap:null,label:'RONDA '+lr.round};
+    const mv=movieOf(lr), {M0,GO,T0,A0}=cineTimes(lr);
     const cap=mkCap(), wideSc=(lr.scenes||[]).find(x=>x.type==='wide')||{}, fin=(lr.scenes||[]).find(x=>x.type==='finish');
     // 0) pausa para que lean su equipo y levanten la mirada: aviso y 3·2·1
     ['3','2','1'].forEach((txt,i)=>steps.push({t:now+i*CINE.intro/3,done:false,fn:()=>{ introShow(txt); Sound.beep(false); }}));
@@ -3541,7 +3547,10 @@ const trackPt=(s,lane)=>({s:s-Math.floor((lane+.001)/12)*46,o:laneOff(lane+.0001
       c.anim={from:carS(m.from),to:carS(m.mid),t0:performance.now(),dur:1500,trail:m.fast?'nitro':(m.fire?'fire':'smoke')}; if(m.fast) mark(id,'⚡','#2de2e6',1900); }); });
     if((wideSc.crash||[]).length) at(700,()=>{ wideSc.crash.forEach(id=>{ const c=cars[id]; if(c){ const k=(wideSc.cks||{})[id]||'muro'; c.crash={t0:performance.now(),quiet:true,k}; mark(id,(CRASH[k]||CRASH.muro).i,'#ff3b5c',1400); } }); Sound.crash(); shake(400); });
     // 1b) corto 3D: la cámara se clava en el carro y se abre la escena
-    if(mv&&cars[mv.id]){ const M0=CINE.go-250;
+    if(mv&&cars[mv.id]){
+      // mientras el corto tapa la pantalla, los carros quedan ya en su nueva casilla
+      at(M0+1500,()=>{ const pz=cinePrizes(lr).find(z=>isMvPrize(lr,z))||{}, e=mvAtk(lr), put=(id,v)=>{ const c=cars[id]; if(c){ c.anim=null; c.s=carS(v); } };
+        if(pz.to!=null) put(mv.id,pz.to); (pz.hits||[]).forEach(h=>put(h.id,h.to)); if(e&&e.to!=null&&e.to!==e.from) put(e.target,e.to); });
       at(M0,()=>{ camFollow=mv.id; camT.z=9; camFast=1; mark(mv.id,POWERS[mv.power].icon,POWERS[mv.power].color,900); Sound.power(); });
       at(M0+650,()=>{ const c=cars[mv.id], f=x=>({model:x.model,hex:colorOf(x.color)}), foes=(mv.foes||[]).filter(id=>cars[id]).map(id=>f(cars[id])); if(mv.power==='shot'||mv.power==='blue') if(!foes.length) return;
         Movie.play({power:mv.power,hero:f(c),foes,ang:cpose(c).a||0,name:esc(c.name||'')},()=>{ camFast=0; groupCam(); Object.assign(cam,camT); }); });
@@ -3567,8 +3576,9 @@ const trackPt=(s,lane)=>({s:s-Math.floor((lane+.001)/12)*46,o:laneOff(lane+.0001
       at(T0+STAR_MS+150,()=>{ if(camFollow){ camFollow=null; groupCam(); } });
     }
     // 2c) disparos, caparazón y tinta salen del carro que los ganó
-    const atk=cineAtk(lr);
+    const atk=restAtk(lr);
     Object.values(cars).forEach(c=>{ c.brokeAt=0; c.inkAt=0; c.starFx=0; });
+    if(mv&&mv.power==='shot'&&cars[mv.foes[0]]) cars[mv.foes[0]].brokeAt=now+CINE.intro+M0+5850;
     if(atk.length){
       atk.forEach(e=>{ if(e.type==='shot'&&cars[e.target]) cars[e.target].brokeAt=now+CINE.intro+A0+900; });
       at(A0,()=>{ camFollow=null; groupCam(); let ink=0, shot=0;
