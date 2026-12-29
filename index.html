@@ -1,4 +1,4 @@
-<!-- SIMÓN RACE v1.59 -->
+<!-- SIMÓN RACE v1.66 -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -174,12 +174,10 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 .sbtn.bad{background:#3a0d16;animation:shake .35s}
 .sbtn.hint{box-shadow:0 0 0 3px #fff,0 0 24px var(--c)}
 .simon.locked .sbtn{pointer-events:none}
-.simon.locked .sbtn.was-right,.simon.locked .sbtn.was-wrong{filter:none!important;background:var(--c)!important}
-.simon.locked .sbtn.was-right{box-shadow:0 0 0 5px #2ee59d,0 0 30px 6px #2ee59d;transform:scale(1.05);z-index:2}
-.simon.locked .sbtn.was-wrong{box-shadow:0 0 0 5px #ff3b5c;z-index:2}
-.sbtn.was-right::after,.sbtn.was-wrong::after{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);white-space:nowrap;padding:2px 5px;border-radius:999px;font-size:clamp(10px,2.9vw,15px);font-weight:900}
-.sbtn.was-right::after{content:'✓ ERA';background:#2ee59d;color:#05221a}
-.sbtn.was-wrong::after{content:'TOCASTE';background:#ff3b5c;color:#fff}
+.simon.locked .sbtn.was-wrong{filter:none!important;background:color-mix(in srgb,var(--c) 58%,#05070f)!important;box-shadow:inset 0 0 0 3px rgba(0,0,0,.45)}
+.simon.locked .sbtn.was-wrong svg{opacity:.55}
+.simon.locked .sbtn.was-right{filter:none!important;background:var(--c)!important;box-shadow:0 0 34px 8px var(--c),inset 0 0 0 4px #fff;transform:scale(1.08);z-index:2}
+.simon.locked .sbtn.was-right svg{opacity:1}
 .simon.locked .sbtn:not(.lit){filter:saturate(.6) brightness(.8)}
 .simon.input{border-color:rgba(46,229,157,.5);box-shadow:0 0 0 4px rgba(46,229,157,.12)}
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
@@ -536,9 +534,13 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 .pw-auto.hidden{display:none}
 #pwDesc{font-size:22px;font-weight:800;color:#fff}
 /* v1.41 · tinta: los dos botones quedan bajo un manchón opaco (sin borde ni íconos) */
-.simon .sbtn.inked,.simon.locked .sbtn.inked,.simon .sbtn.inked.lit,.simon .sbtn.inked.bad,.simon .sbtn.inked.hint,.simon .sbtn.inked:active{background:#050409!important;box-shadow:none!important;border-color:transparent!important;filter:none!important;transform:none!important;animation:none!important}
-.simon .sbtn.inked *{visibility:hidden!important}
-.simon .sbtn.inked::before,.simon .sbtn.inked::after{content:none!important}
+.simon .sbtn.inked{border-radius:3px}
+.simon .sbtn.inked::before{content:'';position:absolute;inset:0;background:#04030a;pointer-events:none;z-index:1;
+  clip-path:polygon(22.4% 0,77.6% 0,100% 22.4%,100% 77.6%,77.6% 100%,22.4% 100%,0 77.6%,0 22.4%)}
+.simon .sbtn.inked svg{visibility:hidden}
+.simon .sbtn.inked:not(.lit){filter:brightness(.95)!important;background:color-mix(in srgb,var(--c) 45%,#0d1120)!important}
+.simon.locked .sbtn.inked:not(.lit){filter:brightness(.6)!important}
+.simon .sbtn.inked.lit{filter:none!important;background:var(--c)!important;box-shadow:0 0 8px 1px var(--c)!important}
 .ink i{opacity:.38;box-shadow:none;animation:splat .35s cubic-bezier(.2,1.6,.4,1) backwards}
 .ink i.big{border-radius:35% 37% 34% 36%/36% 34% 37% 35%;background:#050409;opacity:1}
 .ink i.big::after{content:none}
@@ -615,6 +617,9 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 .row.arrive{animation:arrive .8s cubic-bezier(.2,1.4,.4,1)}
 @keyframes arrive{from{transform:translateX(-60px) scale(1.06);opacity:0;background:rgba(46,229,157,.45)}}
 /* v1.35 · pausa antes de la película */
+button *{pointer-events:none}
+.lock-ui{position:fixed;inset:0;z-index:9999;cursor:not-allowed;touch-action:none}
+.lock-ui.hidden{display:none}
 .cine-intro{position:fixed;inset:0;z-index:64;display:grid;place-items:center;align-content:center;gap:10px;text-align:center;pointer-events:none;background:rgba(6,8,18,.82);animation:fade .25s}
 .cine-intro.hidden{display:none}
 .ci-eye{font-size:clamp(90px,16vw,180px);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
@@ -720,7 +725,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 
 <!-- ============================ PLAYER ============================ -->
 <section id="play" class="screen modern">
-  <div class="p-count hidden" id="pCount"><div class="wflag" id="wFlag"></div><div class="lights" id="pLights"><i></i><i></i><i></i><i></i><i></i></div><div class="count-txt" id="pCountTxt"></div><div class="p-count-sub" id="pCountSub"></div></div>
+  <div class="p-count hidden" id="pCount"><div class="wflag" id="wFlag"></div><div class="lights" id="pLights"><i></i><i></i><i></i><i></i></div><div class="count-txt" id="pCountTxt"></div><div class="p-count-sub" id="pCountSub"></div></div>
   <header class="p-top">
     <div class="p-car" id="pCar"></div>
     <div class="p-id"><div class="p-name" id="pName"></div><div class="p-meta" id="pMeta"></div></div>
@@ -741,7 +746,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
         <div class="ht-goal">🏁 <b>Gana el primero que cruce la meta</b></div>
         <div class="ht-it"><b>1</b><span><u>Simón dice</u><em>Mira los colores.</em><em>Repítelos aquí en el mismo orden.</em></span></div>
         <div class="ht-it"><b>2</b><span><u>Avanzas</u><em>Aciertas: <span class="g">+3</span></em><em>El más rápido: <span class="c">⚡ +1</span></em><em>3 seguidas: <span class="y">🔥 +1</span></em><em>Fallas: te estrellas, no avanzas.</em></span></div>
-        <div class="ht-it"><b>3</b><span><u>Caja de premio 🎁</u><em>Se activa sola, no tocas nada:</em><em>🔥 Turbo: +6</em><em>🚀 Cohete: +5</em><em>⭐ Estrellita: +1, golpeas a los de tus lados (−1) y nadie te ataca</em><em>🛢️ Tinta: tapa 2 botones a los demás</em><em>💙 Caparazón: −3 al primero</em><em>🏹 Disparo: eliges quién se pierde una ronda</em></span></div>
+        <div class="ht-it"><b>3</b><span><u>Caja de premio 🎁</u><em>Se activa sola, no tocas nada:</em><em>🔥 Turbo: +6</em><em>🚀 Cohete: +5</em><em>⭐ Estrellita: +1, golpeas a los de tus lados (−1) y nadie te ataca</em><em>🛢️ Tinta: oscurece los botones de los demás</em><em>💙 Caparazón: −3 al primero</em><em>🏹 Disparo: eliges quién se pierde una ronda</em></span></div>
         <div class="ht-it"><b>4</b><span><u>Preguntas 🎤</u><em>Las responden los que van de últimos.</em></span></div>
         <div class="ht-tip">⚠️ No cierres esta página mientras juegas</div>
       </div>
@@ -804,7 +809,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
   </header>
   <div class="b-track" id="bTrack">
     <canvas id="track"></canvas>
-    <div class="count-ov hidden" id="countOv"><div class="lights" id="lights"><i></i><i></i><i></i><i></i><i></i></div><div class="count-txt" id="countTxt"></div></div>
+    <div class="count-ov hidden" id="countOv"><div class="lights" id="lights"><i></i><i></i><i></i><i></i></div><div class="count-txt" id="countTxt"></div></div>
     <div class="paused-badge hidden" id="pausedBadge">⏸ PAUSA</div>
   </div>
   <aside class="b-side" id="bSide"></aside>
@@ -861,11 +866,17 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
     </div>
   </div>
 </div>
+<div id="lockUI" class="lock-ui hidden"></div>
 <div id="toast" class="toast"></div>
 <button id="soundBtn" class="sound-btn" title="Sonido">🔊</button>
-<div class="ver">Simón Race v1.59 <b id="roomId"></b><br>Arley Calderón · Universidad de La Sabana</div>
+<div class="ver">Simón Race v1.66 <b id="roomId"></b><br>Arley Calderón · Universidad de La Sabana</div>
 
 <script>
+// cronómetro propio: si el equipo corrige o cambia su hora a mitad del juego, los tiempos no saltan
+const T0=Date.now()-performance.now(), nowMs=()=>T0+performance.now();
+if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){ r=Math.min(+r||0,w/2,h/2); this.moveTo(x+r,y); this.arcTo(x+w,y,x+w,y+h,r); this.arcTo(x+w,y+h,x,y+h,r); this.arcTo(x,y+h,x,y,r); this.arcTo(x,y,x+w,y,r); this.closePath(); return this; };
+const setHTML=(el,h)=>{ if(el._h!==h||!el.firstChild){ el._h=h; el.innerHTML=h; } }; // solo redibuja si cambió: así no se pierde un toque
+const safe=(n,fn)=>{ try{ return fn(); }catch(e){ console.error(n,e); } }; // un error en una pantalla no tumba el resto
 /* ======================================================================
    FIREBASE — reemplaza con la config de tu proyecto
 ====================================================================== */
@@ -937,19 +948,21 @@ const TURBO = 6;           // turbo = salta 2 rondas
 const ROCKET = 5;          // cohete (solo el último)
 const BLUE = 3;            // retrocede el líder con el caparazón azul
 const STREAK_AT = 3;       // aciertos seguidos para "en llamas" (+1)
-const POWER_CHANCE = 0.45; // probabilidad de caja de premio al acertar
+const FAR_BEHIND = 10;       // casillas detrás del primero para considerarse muy atrás
+const POWER_CHANCE = 0.65; // probabilidad de caja de premio al acertar
 const LEAD_MS = 1200;
-const LIGHTS_MS = 2400;     // semáforo antes de cada Simón (la ronda 1 ya trae el del arranque)
+const LIGHTS_MS = 1900;     // semáforo antes de cada Simón (la ronda 1 ya trae el del arranque)
 const leadOf = r => LEAD_MS + (r>1?LIGHTS_MS:0);
-const COUNTDOWN_MS = 4200;
+const COUNTDOWN_MS = 3500;
 const ENGINE_MS = 10000;   // tiempo para tocar "Prender motores"
 const ENGINE_GRACE = 1500; // colchón por internet lento antes de sacar a los que no prendieron
 const STANDINGS_MS = 5000;
 const PICK_MS = 8000;
 const READ_MS = 6000;      // tiempo para leer el premio (con botón para seguir antes)
 const READ_SHOT_MS = 3500;
-const LATE_MS = 9000;      // colchón para equipos lentos: si ya contestaron todos, no se espera
+const LATE_MS = 6000;      // colchón para equipos lentos: si ya contestaron todos, no se espera
 const PRIZE_WAIT = 16000;  // lo máximo que se espera a quien está abriendo su premio
+const PRIZE_LATE = 8000;   // lo mismo, pero cuando además ya se acabó el tiempo de la ronda
 const TAUNT_MS = 6000;
 const REVENGE_MS = 7000;
 const REVEAL_MS = 12500;   // anuncio del podio
@@ -972,7 +985,7 @@ const MAX_PLAYERS = 30;  // cupo de la pista
 const LANE_ORDER=[5,6,4,7,3,8,2,9,1,10,0,11];
 const laneFor=i=>LANE_ORDER[i%12]+12*Math.floor(i/12); // 12 carriles por fila; jugadores 13+ van en filas escalonadas
 const POWERS = {
-  oil:   {icon:'🛢️', name:'Tinta',          kind:'throw', color:'#8b5cf6', desc:'Tapas 2 botones a los demás en la próxima ronda'},
+  oil:   {icon:'🛢️', name:'Tinta',          kind:'throw', color:'#8b5cf6', desc:'A los demás les cae tinta en la próxima ronda'},
   shot:  {icon:'🏹', name:'Disparo',        kind:'throw', color:'#ff3b5c', desc:'Alguien no juega la próxima ronda'},
   blue:  {icon:'💙', name:'Caparazón azul', kind:'throw', color:'#3d7bff', desc:'El primero retrocede 3 casillas'},
   rocket:{icon:'🚀', name:'Cohete',         kind:'self',  color:'#ff8a1f', desc:'+5 casillas'},
@@ -1518,23 +1531,25 @@ let gotFirst = false;
 let myRole = null;          // 'player' | 'teacher'
 let myId = ss('srPid');
 // un solo proyector controla el juego (evita dos "hosts" si se abre en dos pantallas o un estudiante toca "Profesor")
-const TAB_ID = ss('srTab') || (()=>{ const t='t'+Math.random().toString(36).slice(2,10); ss('srTab',t); return t; })();
+let TAB_ID = ss('srTab') || (()=>{ const t='t'+Math.random().toString(36).slice(2,10); ss('srTab',t); return t; })();
 // Reloj del proyector anclado a la hora del servidor de Firebase: si el profe toma el control desde otro PC
 // con la hora mal puesta, los tiempos siguen cuadrando (los celulares no dependen de su hora).
 const Clock = { off:0, synced:false,
-  now(){ return Date.now()+this.off; },
+  now(){ return nowMs()+this.off; },
   async sync(tries=6){
     try{
       const FV = firebase.firestore && firebase.firestore.FieldValue; if(!ROOM || !FV || !FV.serverTimestamp) return;
       await AUTH_READY; let best=null;
       for(let i=0;i<2;i++){
-        const t0=Date.now(); await ROOM.update({['clk.'+TAB_ID]:FV.serverTimestamp()}); const t1=Date.now();
+        const t0=nowMs(); await ROOM.update({['clk.'+TAB_ID]:FV.serverTimestamp()}); const t1=nowMs();
         for(let k=0;k<4;k++){ const d=(await ROOM.get()).data()||{}; const v=(d.clk||{})[TAB_ID]; const ms=v&&v.toMillis?v.toMillis():(typeof v==='number'?v:null);
           if(ms){ if(!best||t1-t0<best.rtt) best={rtt:t1-t0,off:ms-(t0+t1)/2}; break; } await new Promise(r=>setTimeout(r,350)); }
       }
       if(best){ this.off=Math.round(best.off); this.synced=true; if(Math.abs(this.off)>60000) toast('🕒 La hora de este PC está corrida '+Math.round(this.off/60000)+' min · el juego lo corrige solo',6000); }
     }catch(e){ console.warn('clock',e); if(tries>1){ await new Promise(r=>setTimeout(r,1500)); return this.sync(tries-1); } }
   } };
+safe('pestaña',()=>{ const bc=new BroadcastChannel('srTab'), me=Math.random(); bc.onmessage=e=>{ const d=e.data||{}; if(d.tab!==TAB_ID||d.me===me) return;
+  if(d.hi) bc.postMessage({tab:TAB_ID,me}); else { TAB_ID='t'+Math.random().toString(36).slice(2,10); ss('srTab',TAB_ID); hostBanner(); } }; bc.postMessage({hi:1,tab:TAB_ID,me}); });
 const isHost = ()=> myRole==='teacher' && S && S.hostId===TAB_ID;
 function hostBanner(){
   let b=$('hostBan'); const show=myRole==='teacher' && !!S.hostId && S.hostId!==TAB_ID;
@@ -1543,7 +1558,7 @@ function hostBanner(){
     document.body.appendChild(b); $('hostTake').onclick=()=>{ Sound.click(); upd({hostId:TAB_ID}); Clock.sync(); }; }
   b.style.display=show?'flex':'none';
 }
-function activeIds(s){ return Object.keys(s.players||{}).filter(id=>{const p=s.players[id];return p&&!p.removed;}); }
+function activeIds(s){ return Object.keys(s.players||{}).filter(id=>{const p=s.players[id];return p&&!p.removed&&p.name&&typeof p.pos==='number';}); }
 // llamado a la pista: cuando el profe toca "Entrar a pista" cada uno debe prender motores
 const engineOn=(s,p)=>!!(s.gate&&p&&p.eng===s.gate.id);
 function activePlayers(s){ return activeIds(s).map(id=>Object.assign({id},s.players[id])); }
@@ -1551,8 +1566,25 @@ function ranked(s){
   const lr=(s.lastResults&&s.lastResults.moves)||{};
   return activePlayers(s).sort((a,b)=> (b.pos-a.pos) || ((lr[a.id]&&lr[a.id].ok?lr[a.id].ms:1e9)-(lr[b.id]&&lr[b.id].ok?lr[b.id].ms:1e9)) || (a.joinedAt-b.joinedAt));
 }
+// Firebase rechaza "undefined" y listas dentro de listas: se limpian para que una escritura nunca trabe la ronda
+function cleanVal(v){
+  if(v===undefined) return null;
+  if(Array.isArray(v)) return v.map(x=>Array.isArray(x)?{l:cleanVal(x)}:cleanVal(x));
+  if(v&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype){ const o={}; for(const k in v) o[k]=cleanVal(v[k]); return o; }
+  return v;
+}
+// crea la sala solo si de verdad no existe (si 25 entran a la vez, ninguno borra a los demás)
+async function createRoom(){
+  const d=defaultState(); d.goId=S.goId||0; const db=firebase.firestore();
+  if(db.runTransaction) return db.runTransaction(async t=>{ const x=await t.get(ROOM); if(!x.exists) t.set(ROOM,d); });
+  const x=await ROOM.get(); if(!x.exists) await ROOM.set(d);
+}
 async function upd(obj){
   if(!ROOM) return;
+  obj=cleanVal(obj);
+  // si el profe reinició o lo sacaron, una respuesta atrasada no puede revivir a medias a ese jugador
+  if(myRole==='player' && gotFirst && !S.players[myId]){ obj=Object.assign({},obj); Object.keys(obj).forEach(k=>{ if(k.startsWith('players.'+myId+'.')) delete obj[k]; }); }
+  if(!Object.keys(obj).length) return;
   let err=null;
   for(let k=0;k<4;k++){
     try{ await AUTH_READY; await ROOM.update(obj); return; }
@@ -1560,7 +1592,7 @@ async function upd(obj){
       if(!isDenied(e)) break;
       await relogin(k); await new Promise(r=>setTimeout(r,300+k*700)); } // sesión caída: se renueva y se vuelve a guardar
   }
-  try{ const snap=await ROOM.get(); if(!snap.exists){ await ROOM.set(defaultState()); await ROOM.update(obj); return; } }catch(_){}
+  try{ const snap=await ROOM.get(); if(!snap.exists){ await createRoom(); await ROOM.update(obj); return; } }catch(_){}
   console.error(err);
   // no se pierde: queda guardado aquí y se vuelve a mandar mientras la partida siga en el mismo punto
   const tag=outTag(); toast('💾 Guardado en este equipo: se envía al reconectar',4000);
@@ -1573,8 +1605,8 @@ const outTag=()=> myRole==='teacher' ? S.phase+'|'+S.goId : 'j'+S.goId+(S.phase=
 const Backup=(()=>{
   const K='srBackup', MAX=4*3600e3, live=s=>s&&!['lobby','finished'].includes(s.phase)&&activeIds(s).length>0;
   let last=0, t=null, hide=false;
-  const write=()=>{ t=null; if(!isHost()||!live(S)) return; last=Date.now(); const c=Object.assign({},S); delete c.clk; ls(K,JSON.stringify({at:Date.now(),s:c})); };
-  function save(){ if(!isHost()) return; if(S.phase==='finished') return clear(); if(live(S)&&!t) t=setTimeout(write,Math.max(0,1000-(Date.now()-last))); }
+  const write=()=>{ t=null; if(!isHost()||!live(S)) return; last=nowMs(); const c=Object.assign({},S); delete c.clk; ls(K,JSON.stringify({at:Date.now(),s:c})); };
+  function save(){ if(!isHost()) return; if(S.phase==='finished') return clear(); if(live(S)&&!t) t=setTimeout(write,Math.max(0,1000-(nowMs()-last))); }
   function clear(){ clearTimeout(t); t=null; ls(K,null); }
   function get(){ try{ const b=JSON.parse(ls(K)||'null'); return b&&Date.now()-b.at<MAX&&live(b.s)?b.s:null; }catch(e){ return null; } }
   // vuelve en pausa en la tabla de posiciones: el profe reanuda cuando todos estén
@@ -1599,7 +1631,7 @@ const Backup=(()=>{
 })();
 // si el profe cierra y vuelve a abrir en el mismo PC, retoma el control solo (la pestaña vieja ya no da señales)
 setInterval(()=>{ if(gotFirst&&isHost()) ls('srHost',JSON.stringify({id:TAB_ID,at:Date.now()})); },2000);
-function reclaim(){ try{ const h=JSON.parse(ls('srHost')||'null'); if(myRole==='teacher'&&S.hostId&&S.hostId!==TAB_ID&&h&&h.id===S.hostId&&Date.now()-h.at>5000){ ls('srHost',JSON.stringify({id:'',at:0})); upd({hostId:TAB_ID}); } }catch(e){} }
+function reclaim(){ try{ const h=JSON.parse(ls('srHost')||'null'); if(myRole==='teacher'&&S.hostId&&S.hostId!==TAB_ID&&h&&h.id===S.hostId&&Math.abs(Date.now()-h.at)>5000){ ls('srHost',JSON.stringify({id:'',at:0})); upd({hostId:TAB_ID}); } }catch(e){} }
 setInterval(()=>{ if(gotFirst) reclaim(); },1500);
 addEventListener('offline',()=>toast('📡 Sin internet: la partida está guardada y sigue al volver',6000));
 /* La sala se escucha en vivo. Si Firebase corta (sesión vencida, internet, PC dormido) se renueva la sesión y se vuelve
@@ -1626,11 +1658,11 @@ function subscribe(){
     { const pm=S.pass||{}, pk=Object.keys(pm).filter(k=>pm[k]); if(pk.length){ S.passed=(S.passed||[]).concat(pk.filter(x=>!(S.passed||[]).includes(x))); S.askIds=(S.askIds||[]).filter(x=>!pm[x]); } }
     const first=!gotFirst; gotFirst=true;
     $('hudCount').textContent = String(activeIds(S).length).padStart(2,'0');
-    if(first) restoreSession();
-    if(myRole==='player') Player.onState();
-    if(myRole==='teacher'){ if(!S.hostId && !listen.claimed){ listen.claimed=1; upd({hostId:TAB_ID}); } if(S.hostId) listen.claimed=0; Board.onState(); Host.tick(); }
-    hostBanner(); Backup.save(); Backup.offer();
-    if($('join').classList.contains('on')) Join.refreshTaken();
+    if(first) safe('sesion',restoreSession);
+    if(myRole==='player') safe('jugador',Player.onState);
+    if(myRole==='teacher'){ if(!S.hostId && !listen.claimed){ listen.claimed=1; upd({hostId:TAB_ID}); } if(S.hostId) listen.claimed=0; safe('tablero',Board.onState); safe('profe',Host.tick); }
+    safe('copia',()=>{ hostBanner(); Backup.save(); Backup.offer(); });
+    if($('join').classList.contains('on')) safe('garaje',Join.refreshTaken);
   }, e=>{ if(!stale()) relisten(e); });
 }
 async function listen(){
@@ -1972,7 +2004,7 @@ const Join = (()=>{
     b.classList.toggle('hidden',!ok); if(ok) b.innerHTML=`↩️ Volver a mi carro: <b>${esc(p.name)}</b>`;
   }
   $('backBtn').onclick=()=>{ const id=ls('srCar'), p=S.players[id]; if(!p||p.removed) return comeback();
-    myId=id; ss('srPid',id); ss('srRole','player'); myRole='player'; window.__joinedAt=Date.now(); Sound.init(); phoneMode(); Wake.on(); Sound.coin(); Show3D.hide(); showScreen('play'); Player.onState(); };
+    myId=id; ss('srPid',id); ss('srRole','player'); myRole='player'; window.__joinedAt=nowMs(); Sound.init(); phoneMode(); Wake.on(); Sound.coin(); Show3D.hide(); showScreen('play'); Player.onState(); };
   function refreshTaken(){
     comeback();
     const taken=takenColors();
@@ -2032,15 +2064,16 @@ const Join = (()=>{
     // ¿se le cerró la pestaña? mismo grupo + un mismo dato = vuelve a su carro
     const same=act.find(p=>norm(p.name)===norm(name));
     if(same && (same.members||[same]).some(x=>members.some(m=>norm(x.odd)===norm(m.odd)))){
-      myId=same.id; window.__joinedAt=Date.now(); if(S.phase==='lobby'&&S.gate) upd({['players.'+same.id+'.eng']:S.gate.id}); ss('srPid',myId); ss('srRole','player'); myRole='player'; phoneMode(); Wake.on(); Sound.coin(); toast('👋 ¡Bienvenido de vuelta, '+same.name+'!'); Show3D.hide(); showScreen('play'); Player.onState(); return; }
+      myId=same.id; window.__joinedAt=nowMs(); if(S.phase==='lobby'&&S.gate) upd({['players.'+same.id+'.eng']:S.gate.id}); ss('srPid',myId); ss('srRole','player'); myRole='player'; phoneMode(); Wake.on(); Sound.coin(); toast('👋 ¡Bienvenido de vuelta, '+same.name+'!'); Show3D.hide(); showScreen('play'); Player.onState(); return; }
     if(same){ $('joinMsg').textContent='Ya hay un grupo "'+same.name+'". Si son ustedes, escriban lo mismo de antes; si no, cambien el nombre.'; return; }
     if(act.length>=MAX_PLAYERS){ $('joinMsg').textContent='La pista está llena ('+MAX_PLAYERS+' jugadores).'; return; }
     if(takenColors().includes(color)){ $('joinMsg').textContent='Ese vehículo (color + modelo) ya lo tiene alguien. Cambia el color o el modelo.'; refreshTaken(); return; }
     $('joinBtn').disabled=true;
     if(!myId){ myId='p'+Math.random().toString(36).slice(2,10); ss('srPid',myId); }
     const usedLanes=act.map(p=>p.lane); let lane=0; for(let i=0;i<60;i++){ if(!usedLanes.includes(laneFor(i))){ lane=laneFor(i); break; } }
-    await upd({['players.'+myId]:{name,color,model,lane,pos:0,ready:0,res:null,qCount:0,crashes:0,city,odd,members,streak:0,stats:{},joinedAt:Date.now(),removed:false,eng:S.gate?S.gate.id:null}});
-    $('joinBtn').disabled=false; window.__joinedAt=Date.now();
+    const sent=await Promise.race([upd({['players.'+myId]:{name,color,model,lane,pos:0,ready:0,res:null,qCount:0,crashes:0,city,odd,members,streak:0,stats:{},joinedAt:nowMs(),removed:false,miss:0,eng:S.gate?S.gate.id:null}}).then(()=>1),sleep(9000)]);
+    $('joinBtn').disabled=false;
+    if(!sent && !S.players[myId]){ $('joinMsg').textContent='📡 Internet lento. Toca otra vez para entrar'; return; } window.__joinedAt=nowMs();
     ss('srRole','player'); myRole='player'; phoneMode(); Wake.on(); Sound.coin(); Show3D.hide(); showScreen('play'); Player.onState();
   }
   return {open,refreshTaken};
@@ -2061,17 +2094,17 @@ const Player = (()=>{
   function placeOf(id){ return ranked(S).findIndex(p=>p.id===id)+1; }
   const nameOf=id=>esc(S.players[id]?S.players[id].name:'');
   const namesOf=ids=>esc((ids||[]).map(i=>S.players[i]&&S.players[i].name).filter(Boolean).join(', '));
-  function busy(ms){ busyUntil=Math.max(busyUntil,Date.now()+ms); }
+  function busy(ms){ busyUntil=Math.max(busyUntil,nowMs()+ms); }
   const inLastLap=()=>S.lastLapStart && S.round>=S.lastLapStart;
 
   // semáforo tipo F1 con bandera: en el arranque (mismo tiempo del proyector) y antes de cada Simón
   $('wFlag').innerHTML='<b></b>'+Array.from({length:12},(_,i)=>`<i style="background-position:${-i*10}px 0;animation-delay:${-1.2+i*.09}s"></i>`).join('');
-  let cdT=0, cdLit=-1;
+  let cdT=0, cdLit=-1, cdFor=null, cdEnd=0;
   function lightsOff(){ clearInterval(cdT); cdT=0; cdLit=-1; $('pCount').classList.add('hidden'); }
   function semaforo(left,step,sub,alive){
     if(cdT) return;
     const paint=()=>{ const l=left(); if(!alive()||l<=0) return lightsOff();
-      const lit=clamp(7-Math.ceil(l/step),0,5), go=l<=step;
+      const lit=clamp(6-Math.ceil(l/step),0,4), go=l<=step;
       $('pCount').classList.remove('hidden');
       [...$('pLights').children].forEach((el,i)=>{ el.className= go?'g': i<lit?'r':''; });
       $('pCountTxt').textContent=go?'¡YA!':''; $('pCountSub').innerHTML=go?'':sub;
@@ -2100,10 +2133,10 @@ const Player = (()=>{
     if(myRole!=='player') return;
     const ph=S.phase;
     let c='look', t=''; // vacía = no sale
-    { const [a,n]=doneCount(); if(ph==='go'&&n&&a>=n){ if(stuck.go!==S.goId) stuck={go:S.goId,t:Date.now()}; } else stuck={go:0,t:0}; }
+    { const [a,n]=doneCount(); if(ph==='go'&&n&&a>=n){ if(stuck.go!==S.goId) stuck={go:S.goId,t:nowMs()}; } else stuck={go:0,t:0}; }
     if(S.ver && S.ver!==VER){ c='turn'; t='🔄 RECARGA LA PÁGINA'; }
     else if(S.paused) t='⏸ PAUSA';
-    else if(stuck.go && Date.now()-stuck.t>25000) t='⚠️ AVÍSALE AL PROFE';
+    else if(stuck.go && nowMs()-stuck.t>25000) t='⚠️ AVÍSALE AL PROFE';
     else if(view==='vSimon'){ const inp=$('simon').classList.contains('input'); c=inp?'turn':'look'; t= sim&&sim.done?(sim.ok?'✅ ¡PERFECTO!':''):inp?'👉 ¡REPITE!':'🧠 MEMORIZA'; }
     $('lapPill').classList.toggle('hidden', !(inLastLap() && S.phase==='go' && view==='vSimon'));
     const e=$('cue'); if(e.dataset.t!==t){ e.dataset.t=t; e.textContent=t; e.className='cue '+c; } e.classList.toggle('hidden',!t);
@@ -2114,7 +2147,7 @@ const Player = (()=>{
   let engSeen={id:0,t:0}, engWait=0;
   function engLabel(){
     if($('engBtn').classList.contains('hidden')) return;
-    const left=Math.max(0,Math.ceil((ENGINE_MS-(Date.now()-engSeen.t))/1000));
+    const left=Math.max(0,Math.ceil((ENGINE_MS-(nowMs()-engSeen.t))/1000));
     $('engBtn').disabled=!!engWait;
     $('engBtn').innerHTML= engWait ? '⏳ Encendiendo…' : `🔑 Prender motores${left?` <b>${left}</b>`:''}`;
   }
@@ -2122,32 +2155,33 @@ const Player = (()=>{
   $('engBtn').onclick=async()=>{
     const g=S.gate; if(!g||engWait) return;
     engWait=g.id; engLabel(); Sound.init(); Sound.engine(); vibrate([40,60,40,60,250]);
-    await upd({['players.'+myId+'.eng']:g.id}); // solo se confirma cuando la sala lo recibió
+    await Promise.race([upd({['players.'+myId+'.eng']:g.id}),sleep(7000)]); // solo se confirma cuando la sala lo recibió
     engWait=0; onState();
   };
 
   function onState(){
     const m=me();
     if(!m || m.removed){
-      if(myRole==='player' && Date.now()-(window.__joinedAt||0)<10000 && !(m&&m.out)) return; // acaba de entrar: su ficha aún viene en camino
-      if(myRole==='player'){ myRole=null; ss('srRole',null); cancelSim(); Join.open(); $('joinMsg').textContent= m&&m.out ? '🏁 La carrera arrancó sin ustedes. Vuelvan a entrar 🙂' : 'La sala se reinició. Vuelve a entrar 🙂'; }
+      if(myRole==='player' && nowMs()-(window.__joinedAt||0)<10000 && !(m&&m.out)) return; // acaba de entrar: su ficha aún viene en camino
+      if(myRole==='player'){ myRole=null; ss('srRole',null); cancelSim(); sim=null; busyUntil=0; prizeOff(); Join.open(); $('joinMsg').textContent= m&&m.out ? '🏁 La carrera arrancó sin ustedes. Vuelvan a entrar 🙂' : 'La sala se reinició. Vuelve a entrar 🙂'; }
       return;
     }
     header(); if(ls('srCar')!==myId) ls('srCar',myId); if(Date.now()-(+ls('srCarAt')||0)>30000) ls('srCarAt',Date.now());
     const ph=S.phase;
     if(ph!=='go' && sim && !sim.done) cancelSim();
     if(ph!=='go') clearInk();
-    if(Date.now()<busyUntil){ clearTimeout(busyT); busyT=setTimeout(onState,busyUntil-Date.now()+30); if(ph!=='go') return; }
+    if((ph!=='go' || (sim&&sim.goId!==S.goId)) && (view==='vPower'||view==='vPick')&&ph!=='trivia'){ prizeOff(); busyUntil=0; }
+    if(nowMs()<busyUntil){ clearTimeout(busyT); busyT=setTimeout(onState,busyUntil-nowMs()+30); if(ph!=='go') return; }
     const g=ph==='lobby'?S.gate:null, on=engineOn(S,m) && engWait!==S.gate.id, call=!!g&&!on;
     $('howto').classList.toggle('hidden', call || on || !['lobby','countdown'].includes(ph));
     $('engBtn').classList.toggle('hidden',!call);
     $('vWait').classList.toggle('lobby', ph==='lobby'||ph==='countdown');
     $('vWait').classList.toggle('enter', on && (ph==='lobby'||ph==='countdown')); $('vWait').classList.toggle('launch', ph==='countdown' && !on);
-    if(call){ setView('vWait'); if(engSeen.id!==g.id+'|'+g.until){ engSeen={id:g.id+'|'+g.until,t:Date.now()}; Sound.honk(); vibrate([80,60,80]); document.querySelector('.p-main').scrollTop=0; }
+    if(call){ setView('vWait'); if(engSeen.id!==g.id+'|'+g.until){ engSeen={id:g.id+'|'+g.until,t:nowMs()}; Sound.honk(); vibrate([80,60,80]); document.querySelector('.p-main').scrollTop=0; }
       head('¡A la pista!'); engLabel(); }
     else if(ph==='lobby' && on){ setView('vWait'); head('✅ ¡Estás en la pista!'); }
     else if(ph==='lobby'){ setView('vWait'); head('¡Estás dentro! 🏎️'); }
-    else if(ph==='countdown'){ semaforo(()=>S.deadlineAt-Clock.now(),700,'🧠 ¡Ya viene Simón!',()=>S.phase==='countdown'&&myRole==='player'); setView('vWait'); head(''); }
+    else if(ph==='countdown'){ if(cdFor!==S.startedAt){ cdFor=S.startedAt; cdEnd=nowMs()+COUNTDOWN_MS; } semaforo(()=>cdEnd-nowMs(),700,'🧠 ¡Ya viene Simón!',()=>S.phase==='countdown'&&myRole==='player'); setView('vWait'); head(''); }
     else if(ph==='go'){
       const mr=m.res&&m.res.go===S.goId?m.res:null;
       const by=(S.down||{})[myId];
@@ -2158,8 +2192,8 @@ const Player = (()=>{
         if(!mr.decided) upd({['players.'+myId+'.res.decided']:true});
         sim={goId:S.goId,seq:(S.sequence||[]).slice(),idx:0,done:true}; busyUntil=0; waitAll();
       }
-      else if(!sim || sim.goId!==S.goId){ startSim(); }
-      else if(sim.done && Date.now()>=busyUntil) waitAll();
+      else if(!sim || sim.goId!==S.goId || (sim.done&&sim.ok==null&&!mr)){ if(ls('srSeen'+myId)===seenKey()) reloaded(); else startSim(); }
+      else if(sim.done && nowMs()>=busyUntil) waitAll();
     }
     else if(ph==='results'){ const lr=S.lastResults||{}, w=lr.finished&&lr.rank1&&S.players[lr.rank1[0]], by=(S.down||{})[myId];
       if(w){ setView('vWait'); head(lr.rank1[0]===myId?'🏆 ¡CRUZASTE LA META!':`🏁 ¡${esc(w.name)} cruzó la meta!`); if(lr.rank1[0]===myId && finVib!==lr.goId){ finVib=lr.goId; vibrate([120,80,120,80,300]); } }
@@ -2177,14 +2211,14 @@ const Player = (()=>{
     return new Promise(res=>{
       setView('vPick'); head(o.title,o.sub);
       $('pickEmoji').textContent=o.emoji||'';
-      $('pickGrid').innerHTML=(o.items||[]).map(it=>`<button class="tg" data-v="${it.v}">${it.html}</button>`).join('');
+      $('pickGrid')._h=null; $('pickGrid').innerHTML=(o.items||[]).map(it=>`<button class="tg" data-v="${it.v}">${it.html}</button>`).join('');
       $('pickBtns').innerHTML=(o.buttons||[]).map((b,i)=>`<button class="btn big ${b.cls||''}" data-b="${i}">${b.label}</button>`).join('');
       let done=false; const fin=v=>{ if(done) return; done=true; clearTimeout(t); $('pickTime').classList.add('hidden'); Sound.click(); res(v); };
       $('pickGrid').onclick=e=>{ const b=e.target.closest('.tg'); if(b) fin(b.dataset.v); };
       $('pickBtns').onclick=e=>{ const b=e.target.closest('[data-b]'); if(b) fin(o.buttons[+b.dataset.b].v); };
-      const ms=o.ms||PICK_MS, end=Date.now()+ms; let iv=0;
+      const ms=o.ms||PICK_MS, end=nowMs()+ms; let iv=0;
       const t=setTimeout(()=>{ if(o.onAuto) o.onAuto(); fin(o.def); },ms);
-      if(o.timer){ const f=$('ptFill'), sec=()=>{ const l=Math.max(0,Math.ceil((end-Date.now())/1000)); $('ptSec').textContent=l+' s'; $('pickTime').classList.toggle('hurry',l<=3); };
+      if(o.timer){ const f=$('ptFill'), sec=()=>{ const l=Math.max(0,Math.ceil((end-nowMs())/1000)); $('ptSec').textContent=l+' s'; $('pickTime').classList.toggle('hurry',l<=3); };
         $('pickTime').classList.remove('hidden'); sec(); iv=setInterval(()=>{ if(done||view!=='vPick'){ clearInterval(iv); $('pickTime').classList.add('hidden'); return; } sec(); },150);
         f.style.transition='none'; f.style.transform='scaleX(1)'; void f.offsetWidth; f.style.transition=`transform ${ms}ms linear`; f.style.transform='scaleX(0)'; }
       else $('pickTime').classList.add('hidden');
@@ -2195,17 +2229,18 @@ const Player = (()=>{
 
   /* ---------- espera (sin decisiones) ---------- */
   function waitAll(){
-    if(S.phase!=='go'||Date.now()<busyUntil||!sim||!sim.done) return;
+    if(S.phase!=='go'||nowMs()<busyUntil||!sim||!sim.done) return;
     doneScreen();
   }
   // una sola pantalla desde que termina hasta que salen las posiciones
+  const LOOK='👀 Mira el tablero';
   function doneScreen(){
     const m=me(), r=m.res&&m.res.go===S.goId?m.res:null, ok=r?r.ok:sim&&sim.ok;
     const cur=sim&&sim.goId===S.goId&&sim.ok!=null?sim:null;
-    if(!r && !cur){ setView('vWait'); head('⏰ Se acabó el tiempo'); return; }
+    if(!r && !cur){ setView('vWait'); head('⏰ Se acabó el tiempo',LOOK); return; }
     if(!ok && view!=='vCrash' || ok) setView('vWait');
     const t=cur&&cur.title||(ok?'':'💥 ¡Te estrellaste!'), sub=cur&&cur.sub||'';
-    head(t||sub||'✅ ¡Listo!', t&&sub?sub:'');
+    head(t||sub||'✅ ¡Listo!', (t&&sub?sub+'<br>':'')+LOOK);
   }
   // te dispararon: tu carro quieto con la flecha clavada
   function shotScreen(by,sub){
@@ -2217,56 +2252,60 @@ const Player = (()=>{
   /* ---------- tinta en pantalla ---------- */
   const inked=new Set();
   function clearInk(){ inked.forEach(i=>btns[i].classList.remove('inked')); inked.clear(); $('ink').classList.remove('on'); $('ink').innerHTML=''; $('inkMsg').classList.add('hidden'); }
-  // los dos tapados suenan idéntico: no se sabe cuál fue
-  const tone=i=>inked.has(i)?Sound.inked():Sound.simon(i);
+  // con tinta solo se ven las esquinas de cada botón
+  const tone=i=>Sound.simon(i);
   function applyInk(){
     clearInk();
     const m=me(); const oilers=(S.oil||[]).filter(id=>id!==myId && S.players[id]);
     if(!oilers.length) return;
     if((m.shield||0)>=S.round){ $('inkMsg').textContent='⭐ La tinta no te tocó'; $('inkMsg').classList.remove('hidden'); return; }
     $('inkMsg').textContent=`🛢️ ${oilers.map(id=>S.players[id].name).join(' y ')} te envió tinta`; $('inkMsg').classList.remove('hidden');
-    const pick=shuffle([...new Set(S.sequence||[])]).slice(0,2);
-    for(const i of shuffle(btns.map((_,i)=>i))){ if(pick.length>=2) break; if(!pick.includes(i)) pick.push(i); }
-    pick.forEach(i=>{ inked.add(i); btns[i].classList.add('inked'); });
-    // manchas por todo el juego + dos manchones oscuros justo encima de los botones tapados
-    const spots=shuffle([[28,30],[70,24],[50,55],[22,78],[76,72],[46,20],[60,86]]).slice(0,3+oilers.length*2);
-    let html=spots.map(([x,y],i)=>{ const w=18+rnd(10), h=w*(.75+Math.random()*.4); return `<i style="left:${x+rnd(10)-5}%;top:${y+rnd(10)-5}%;width:${w}%;height:${h}%;animation-delay:${i*90}ms,${-rnd(2800)}ms"></i>`; }).join('');
-    $('ink').classList.add('on');
-    const ir=$('ink').getBoundingClientRect();
-    if(ir.width) html+=pick.map(i=>{ const r=btns[i].getBoundingClientRect();
-      return `<i class="big" style="left:${(r.left+r.width/2-ir.left)/ir.width*100}%;top:${(r.top+r.height/2-ir.top)/ir.height*100}%;width:${r.width*1.14/ir.width*100}%;height:${r.height*1.14/ir.height*100}%"></i>`; }).join('');
-    $('ink').innerHTML=html;
+    btns.forEach((b,i)=>{ inked.add(i); b.classList.add('inked'); });
     vibrate([60,40,60]); Sound.splat();
   }
 
   /* ---------- Simón ---------- */
-  const REVIEW_MS=2200;
+  const REVIEW_MS=1300;
   function clearMarks(){ btns.forEach(b=>b.classList.remove('was-right','was-wrong')); }
   function light(i,ms,cls='lit'){ const b=btns[i]; b.classList.add(cls); setTimeout(()=>b.classList.remove(cls),ms); }
   function dots(n,fill,okUpTo){ $('seqDots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<okUpTo?'ok':i<fill?'on':''}"></i>`).join(''); }
-  function cancelSim(){ token++; if(sim){ sim.done=true; clearTimeout(sim.to); } $('simon').classList.add('locked'); $('simon').classList.remove('input'); }
-  async function startSim(){
-    const my=++token, seq=S.sequence.slice(), step=S.stepMs, inputMs=S.inputMs;
-    sim={goId:S.goId,seq,idx:0,done:false}; busyUntil=0; clearMarks();
+  let lockAt=0; const lockUI=on=>{ lockAt=on?nowMs():0; $('lockUI').classList.toggle('hidden',!on); };
+  function cancelSim(){ lockUI(false); token++; if(sim){ sim.done=true; clearTimeout(sim.to); } $('simon').classList.add('locked'); $('simon').classList.remove('input'); }
+  // ya había visto los colores de esta ronda y recargó (o cerró y volvió): es trampa, pierde la ronda
+  const seenKey=()=>[myId,S.goId,(S.sequence||[]).join('')].join('|');
+  function reloaded(){
+    cancelSim(); busyUntil=0;
+    sim={goId:S.goId,seq:(S.sequence||[]).slice(),idx:0,done:true,ok:false,title:'🚫 Recargaste: pierdes la ronda'};
+    upd({['players.'+myId+'.res']:{go:S.goId,ok:false,ms:0,power:null,target:null,taunt:null,revenge:false,revTaunt:null,decided:true}});
+    doneScreen();
+  }
+  // si algo falla al mostrar Simón, se suelta el bloqueo y se intenta de nuevo
+  function startSim(again){ return runSim(again).catch(e=>{ console.error('simon',e); lockUI(false); if(sim&&sim.inputStart==null&&(sim.tries=(sim.tries||0)+1)<4){ const g=sim.goId; setTimeout(()=>{ if(S.phase==='go'&&S.goId===g&&sim&&sim.inputStart==null) startSim(true); },400); } }); }
+  async function runSim(again){
+    const my=++token, tries=sim&&sim.goId===S.goId?sim.tries||0:0;
+    if((me()||{}).miss) upd({['players.'+myId+'.miss']:0});
+    const seq=S.sequence.slice(), step=S.stepMs, inputMs=S.inputMs;
+    sim={goId:S.goId,seq,idx:0,done:false,tries}; busyUntil=0; prizeOff(); clearMarks(); lockUI(true);
     setView('vSimon'); $('simon').classList.add('locked'); $('simon').classList.remove('input');
     $('tFill').style.transition='none'; $('tFill').style.transform='scaleX(1)';
     dots(seq.length,0,0);
     const lap=inLastLap();
     head(''); header();
     clearInk();
-    if(S.round>1){ const end=Date.now()+LIGHTS_MS;
-      semaforo(()=>end-Date.now(),LIGHTS_MS/6,lap?'🏁 Última vuelta · vale doble':'🧠 ¡Ya viene Simón!',()=>my===token&&myRole==='player');
+    if(S.round>1&&!again){ const end=nowMs()+LIGHTS_MS;
+      semaforo(()=>end-nowMs(),LIGHTS_MS/5,lap?'🏁 Última vuelta · vale doble':'🧠 ¡Ya viene Simón!',()=>my===token&&myRole==='player');
       await sleep(LIGHTS_MS); lightsOff(); if(my!==token) return; }
     else Sound.alert();
     vibrate(lap?[100,60,100,60,200]:80); applyInk();
     await sleep(LEAD_MS); if(my!==token) return;
+    ls('srSeen'+myId,seenKey());
     for(let i=0;i<seq.length;i++){
       if(my!==token) return;
       light(seq[i],step*.62); tone(seq[i]); dots(seq.length,i+1,0);
       await sleep(step);
     }
     if(my!==token) return;
-    sim.inputStart=performance.now();
+    sim.inputStart=performance.now(); lockUI(false);
     $('simon').classList.remove('locked'); $('simon').classList.add('input');
     dots(seq.length,0,0);
     cue();
@@ -2287,14 +2326,15 @@ const Player = (()=>{
   // poderes según la posición (estilo Mario Kart)
   function rollPower(){
     if(window.__forcePower!==undefined) return window.__forcePower;
-    if(Math.random()>=POWER_CHANCE) return null;
     const rs=ranked(S).filter(p=>(S.roster||[]).includes(p.id)), n=rs.length, i=rs.findIndex(p=>p.id===myId);
     const f=n>1?i/(n-1):0, lead=i===0, last=n>1&&i===n-1&&rs[0].pos>me().pos;
+    const far=last&&rs[0].pos-me().pos>=FAR_BEHIND; // el último muy atrás: casi siempre premio y casi siempre cohete
+    if(Math.random()>=(far?.95:S.round<=3?.85:POWER_CHANCE)) return null; // en las primeras rondas casi siempre hay premio
     let pool= f<.34 ? [['oil',4],['star',3],['shot',2],['turbo',.5]]
             : f<.67 ? [['shot',3],['oil',2],['star',2],['turbo',2],['blue',1.5]]
             :         [['turbo',3],['blue',3],['shot',2],['star',1]];
     if(lead) pool=pool.filter(x=>x[0]!=='blue');
-    if(last) pool.push(['rocket',5]);
+    if(last) pool.push(['rocket',far?27:5]);
     if(n<2) pool=[['star',1],['turbo',1]];
     let r=Math.random()*pool.reduce((a,b)=>a+b[1],0);
     for(const [k,w] of pool){ if((r-=w)<0) return k; } return pool[0][0];
@@ -2322,12 +2362,16 @@ const Player = (()=>{
       clearMarks(); want.classList.add('was-right'); if(mine) mine.classList.add('was-wrong');
       head(timeout?'⏰ Se acabó el tiempo':'❌ ¡Esa no era!');
       busy(REVIEW_MS+2300);
-      setTimeout(()=>{ if(!sim||sim.goId!==goNow||S.goId!==goNow){ return clearMarks(); } clearMarks(); crashAnim(sim.title,''); setTimeout(waitAll,2350); },REVIEW_MS);
-      setTimeout(()=>{ const x=me(); if(x&&x.res&&x.res.go===goId) upd({['players.'+myId+'.res.decided']:true}); },REVIEW_MS+2800);
+      setTimeout(()=>{ if(!sim||sim.goId!==goNow||S.goId!==goNow){ return clearMarks(); } clearMarks(); crashAnim(sim.title,LOOK); setTimeout(waitAll,2350); },REVIEW_MS);
+      setTimeout(()=>{ const x=me(); if(x&&x.res&&x.res.go===goId) upd({['players.'+myId+'.res.decided']:true}); },REVIEW_MS+1400); // apenas pega contra el muro
     }
   }
+  // si la ronda se cerró mientras miraba el premio, el premio se quita y no tapa lo que sigue
+  let prizeTok=0; const prizeOff=()=>{ prizeTok++; $('pwOk').classList.add('hidden'); $('pickTime').classList.add('hidden'); };
   async function postFlow(goId,power){
-    const o=await itemBox(power);
+    const tok=++prizeTok, live=()=>tok===prizeTok&&S.goId===goId&&S.phase==='go'&&myRole==='player';
+    if(!live()) return;
+    const o=await itemBox(power,live); if(!live()) return;
     const d={['players.'+myId+'.res.decided']:true}; // el proyector espera a que termine de leer
     if(power==='shot'){ d['players.'+myId+'.res.target']=o.target||null; }
     if(sim&&sim.goId===goId) sim.title= o.target&&power==='shot' ? `${o.auto?'⏰ Se acabó el tiempo<br>':''}🏹 Le disparas a ${nameOf(o.target)}` : ''; // el premio ya lo leyó
@@ -2346,14 +2390,15 @@ const Player = (()=>{
   }
 
   /* ---------- caja de premio ---------- */
-  function itemBox(power){
+  function itemBox(power,live){
     return new Promise(resolve=>{
       setView('vPower'); head('🎁 ¡Premio!');
       $('kartScene').classList.add('hidden'); $('pwName').textContent=''; $('pwDesc').textContent=''; $('targets').innerHTML='';
       vibrate(60); spin(power);
       setTimeout(async ()=>{
         const out={};
-        await readPrize(power);
+        if(!live()) return resolve(out);
+        await readPrize(power,live); if(!live()) return resolve(out);
         if(power==='shot'){
           const others=ranked(S).filter(p=>p.id!==myId); // del primero al último
           if(others.length) out.target=await ask({title:'🏹 ¿A quién le disparas?',sub:`Si no eliges, le cae a <b>${esc(others[0].name)}</b>`,items:others.map(carItem),def:others[0].id,timer:true,
@@ -2364,11 +2409,11 @@ const Player = (()=>{
     });
   }
   // botón con cuenta regresiva: sigue cuando lo toca o cuando se acaba el tiempo
-  function readPrize(power){
+  function readPrize(power,live){
     return new Promise(done=>{
-      const b=$('pwOk'), end=Date.now()+(power==='shot'?READ_SHOT_MS:READ_MS); let iv=0;
+      const b=$('pwOk'), end=nowMs()+(power==='shot'?READ_SHOT_MS:READ_MS); let iv=0;
       const go=()=>{ clearInterval(iv); b.onclick=null; b.classList.add('hidden'); done(); };
-      const lab=()=>{ const l=Math.ceil((end-Date.now())/1000); if(l<=0) return go(); b.innerHTML=`${power==='shot'?'🏹 Elegir a quién':'Seguir ▶'} <small>${l}</small>`; };
+      const lab=()=>{ if(!live()){ clearInterval(iv); b.onclick=null; return done(); } const l=Math.ceil((end-nowMs())/1000); if(l<=0) return go(); b.innerHTML=`${power==='shot'?'🏹 Elegir a quién':'Seguir ▶'} <small>${l}</small>`; };
       b.classList.remove('hidden'); b.onclick=go; lab(); iv=setInterval(lab,200);
     });
   }
@@ -2382,7 +2427,7 @@ const Player = (()=>{
     reel.style.transition='none'; reel.style.transform='translateY(0)';
     let ticks=0; const tick=()=>{ if(ticks++<8){ Sound.click(); setTimeout(tick,40+ticks*ticks*3); } }; tick();
     requestAnimationFrame(()=>requestAnimationFrame(()=>{ reel.style.transition='transform .85s cubic-bezier(.12,.75,.12,1)'; reel.style.transform=`translateY(-${(items.length-2)*reel.firstElementChild.offsetHeight}px)`; }));
-    setTimeout(()=>{ const P=POWERS[power]; slot.classList.add('landed'); Sound.power(); vibrate([40,40,120]); $('pTitle').textContent='¡'+P.name+'!'; $('pwName').textContent=''; $('pwDesc').textContent=P.desc; },900);
+    setTimeout(()=>{ if(view!=='vPower') return; const P=POWERS[power]; slot.classList.add('landed'); Sound.power(); vibrate([40,40,120]); $('pTitle').textContent='¡'+P.name+'!'; $('pwName').textContent=''; $('pwDesc').textContent=P.desc; },900);
   }
 
   /* ---------- posiciones ---------- */
@@ -2400,7 +2445,7 @@ const Player = (()=>{
   /* ---------- momento estelar ---------- */
   function tvmButtons(sel,fn,disabled,label){
     const el=$('tvmBtns'); el.classList.remove('hidden');
-    el.innerHTML=`${label?`<div class="lbl2">${label}</div>`:''}`+[1,2,3].map(n=>`<button data-n="${n}" class="${sel===n?'on':''}" ${disabled?'disabled':''}>${n}</button>`).join('');
+    setHTML(el,`${label?`<div class="lbl2">${label}</div>`:''}`+[1,2,3].map(n=>`<button data-n="${n}" class="${sel===n?'on':''}" ${disabled?'disabled':''}>${n}</button>`).join(''));
     el.onclick=e=>{ const b=e.target.closest('[data-n]'); if(!b||disabled) return; Sound.click(); vibrate(20); fn(+b.dataset.n); };
   }
   function showQuestion(){
@@ -2428,7 +2473,8 @@ const Player = (()=>{
 
   /* ---------- ¿Quién es quién? ---------- */
   function showTrivia(){
-    const tv=S.trivia||{}; setView('vPick'); $('pickBtns').innerHTML=''; $('pickGrid').innerHTML=''; $('pickEmoji').textContent='🕵️';
+    const tv=S.trivia||{}; setView('vPick'); $('pickBtns').innerHTML=''; $('pickEmoji').textContent='🕵️'; $('pickTime').classList.add('hidden');
+    if(tv.stage==='reveal'||(tv.answers||[]).includes(myId)) $('pickGrid').innerHTML='';
     const subj=(tv.answers||[]).includes(myId);
     if(tv.stage==='reveal'){
       const ok=(tv.correct||[]).includes(myId);
@@ -2437,7 +2483,7 @@ const Player = (()=>{
     if(subj){ head('🤫 ¡Es sobre ti!','No digas nada… a ver si te conocen.'); return; }
     const my=(tv.votes||{})[myId];
     head(esc(tv.q), my?'Voto enviado ✓ (puedes cambiarlo)':`¿Quién tiene cara de eso? 🤔 Si aciertas <b>+${TRIVIA_PTS}</b>`);
-    $('pickGrid').innerHTML=ranked(S).filter(p=>p.id!==myId && (!tv.opts||tv.opts.includes(p.id))).map(p=>`<button class="tg ${my===p.id?'on':''}" data-v="${p.id}">${carSVG(p.model,p.color)}<span>${esc(p.name)}</span></button>`).join('');
+    setHTML($('pickGrid'),ranked(S).filter(p=>p.id!==myId && (!tv.opts||tv.opts.includes(p.id))).map(p=>`<button class="tg ${my===p.id?'on':''}" data-v="${p.id}">${carSVG(p.model,p.color)}<span>${esc(p.name)}</span></button>`).join(''));
     $('pickGrid').onclick=e=>{ const b=e.target.closest('.tg'); if(!b) return; Sound.click(); vibrate(20); upd({['trivia.votes.'+myId]:b.dataset.v}); };
   }
 
@@ -2458,17 +2504,18 @@ const Player = (()=>{
 
   /* ---------- final: premios y podio ---------- */
   function showFinal(){
-    const key=(S.ranking||[]).join(',');
+    const key=S.goId+'|'+(S.ranking||[]).join(',');
     if(finKey!==key){
-      finKey=key; const aw=S.awards||[], idx=aw.findIndex(a=>a.id===myId), now=Date.now();
+      finKey=key; const aw=S.awards||[], idx=aw.findIndex(a=>a.id===myId), now=nowMs();
       awAt=now+2600+Math.max(0,idx)*awardStep(aw.length); awEnd=now+awardsDuration(aw.length); finAt=awEnd+REVEAL_MS;
       [awAt,awEnd,finAt].forEach(t=>setTimeout(onState,t-now+60));
     }
-    const now=Date.now(), aw=(S.awards||[]).find(a=>a.id===myId);
+    const now=nowMs(), aw=(S.awards||[]).find(a=>a.id===myId);
     if(now<awAt){ setView('vWait'); head('🏅 Vienen los premios'); return; }
     if(now<awEnd && aw){ setView('vAward'); head(''); $('awardBig').innerHTML=`<div class="ai">${aw.icon}</div><b>${esc(aw.t)}</b><small>${esc(aw.d)}</small>`; if(!showFinal.v){ showFinal.v=1; vibrate(120); } return; }
     if(now<finAt){ setView('vWait'); head('🥁 Viene el podio'); return; }
     const place=(S.ranking||ranked(S).map(p=>p.id)).indexOf(myId)+1;
+    if(!place){ setView('vWait'); head('⏳ Entras en la próxima carrera'); return; }
     setView(aw?'vAward':'vWait');
     head(place===1?'🏆 ¡GANASTE!':`${place<=3?'🏅 ':''}Quedaste de ${place}º`);
   }
@@ -2476,6 +2523,11 @@ const Player = (()=>{
     await upd({['players.'+myId+'.removed']:true});
     ss('srRole',null); myRole=null; cancelSim(); Intro.back();
   });
+  // vigilante: cada 1,5 s confirma que la pantalla corresponde a la ronda y que nada quedó bloqueado
+  setInterval(()=>{ if(!gotFirst||myRole!=='player') return lockAt&&lockUI(false);
+    if(lockAt && (view!=='vSimon'||!sim||sim.done||sim.inputStart!=null||nowMs()-lockAt>20000)) lockUI(false);
+    safe('vigilante',onState); },1500);
+  // si cambian de pestaña, Simón NO se repite ni se detiene: sería trampa
   return {onState};
 })();
 
@@ -2522,7 +2574,14 @@ function enterTeacher(){ if(ss('srAuth')!=='1'){ TeacherLogin.open(); return; } 
 const Host = (()=>{
   let lastKey='';
   let lastAt=0, doneKey='', doneAt=0;
-  const once=(key,fn)=>{ if(lastKey===key && Date.now()-lastAt<5000) return; lastKey=key; lastAt=Date.now(); fn(); };
+  // si el paso falla, se sigue con la ronda en vez de quedarse pegado
+  const once=(key,fn)=>{ if(lastKey===key && nowMs()-lastAt<5000) return; lastKey=key; lastAt=nowMs();
+    try{ fn(); }catch(e){ console.error('fase',S.phase,e); const s=S;
+      if(s.phase==='go') upd({phase:'standings',lastResults:null,askNext:[],pending:[],hurt:{},deadlineAt:Clock.now()+STANDINGS_MS});
+      else upd(Object.assign(goObj(s),{pending:[],hurt:{}})); } };
+  // lo máximo que puede durar cada fase aunque la hora esté mal; pasado eso, avanza sola
+  const maxMs=s=>({countdown:COUNTDOWN_MS,attack:9000,go:leadOf(s.round)+s.seqLen*s.stepMs+(s.inputMs||0)+LATE_MS,results:cineDuration(s.lastResults||{}),standings:STANDINGS_MS,trivia:TRIVIA_MS})[s.phase];
+  let phKey='', phAt=0, enterAt=0;
   const keyOf=s=>[s.phase,s.round,s.goId,s.attackId||0,s.triviaId||0,(s.trivia&&s.trivia.stage)||'',(s.tvm&&s.tvm.stage)||''].join('|');
   const P=(s,id)=>s.players[id];
   function goObj(s){
@@ -2544,13 +2603,14 @@ const Host = (()=>{
       oil:(s.oilNext||[]).filter(id=>P(s,id)&&!P(s,id).removed),oilNext:[],askIds:[],askNext:[],question:'',passed:[],pass:{},tvm:null,trivia:null};
   }
   // llamar otra vez conserva el mismo id: quien ya prendió no tiene que repetirlo
-  function callCars(){ const s=S; if(s.phase!=='lobby'||!activeIds(s).length||(s.gate&&s.gate.stage==='wait')) return; upd({gate:{id:s.gate?s.gate.id:Date.now(),until:Clock.now()+ENGINE_MS,stage:'wait'}}); }
-  let gateTry=0;
+  function callCars(){ const s=S; if(s.phase!=='lobby'||!activeIds(s).length||(s.gate&&s.gate.stage==='wait')) return; upd({gate:{id:s.gate?s.gate.id:nowMs(),until:Clock.now()+ENGINE_MS,stage:'wait'}}); }
+  let gateTry=0, gSeen='', gAt=0;
   function gateTick(s){
     const g=s.gate; if(!g||g.stage!=='wait') return;
+    if(gSeen!==g.id+'|'+g.until){ gSeen=g.id+'|'+g.until; gAt=nowMs(); }
     const miss=activeIds(s).filter(id=>!engineOn(s,P(s,id)));
-    if((miss.length && Clock.now()<g.until+ENGINE_GRACE) || Date.now()-gateTry<3000) return;
-    gateTry=Date.now(); upd({'gate.stage':'ready'}); // nadie sale por el tiempo: todavía pueden prender motores
+    if((miss.length && Clock.now()<g.until+ENGINE_GRACE && nowMs()-gAt<ENGINE_MS+ENGINE_GRACE+1500) || nowMs()-gateTry<3000) return;
+    gateTry=nowMs(); upd({'gate.stage':'ready'}); // nadie sale por el tiempo: todavía pueden prender motores
   }
   function start(){
     const s=S; if(s.phase!=='lobby'||!s.gate||s.gate.stage!=='ready') return;
@@ -2560,7 +2620,7 @@ const Host = (()=>{
     activePlayers(s).filter(p=>!engineOn(s,p)).forEach(p=>{ o[`players.${p.id}.removed`]=true; o[`players.${p.id}.out`]=s.gate.id; }); // solo al arrancar
     on.sort((a,b)=>a.joinedAt-b.joinedAt).forEach((p,i)=>{
       Object.assign(o,{[`players.${p.id}.pos`]:0,[`players.${p.id}.res`]:null,[`players.${p.id}.qCount`]:0,[`players.${p.id}.crashes`]:0,[`players.${p.id}.shield`]:0,
-        [`players.${p.id}.lane`]:laneFor(i),[`players.${p.id}.streak`]:0,[`players.${p.id}.stats`]:{},[`players.${p.id}.revenge`]:null,[`players.${p.id}.passUsed`]:false,[`players.${p.id}.bet`]:null});
+        [`players.${p.id}.lane`]:laneFor(i),[`players.${p.id}.streak`]:0,[`players.${p.id}.stats`]:{},[`players.${p.id}.revenge`]:null,[`players.${p.id}.passUsed`]:false,[`players.${p.id}.miss`]:0,[`players.${p.id}.bet`]:null});
     });
     upd(o);
   }
@@ -2571,6 +2631,7 @@ const Host = (()=>{
     const lap=!!(s.lastLapStart && s.round>=s.lastLapStart), mult=lap?2:1;
     const ok=[], fail=[];
     (s.roster||[]).forEach(id=>{ const p=P(s,id); if(!p||p.removed) return; const r=p.res; if(r&&r.go===s.goId) (r.ok?ok:fail).push(Object.assign({id},r)); });
+    (s.roster||[]).forEach(id=>{ const p=P(s,id); if(!p||p.removed) return; const m=p.res&&p.res.go===s.goId?0:(p.miss||0)+1; if(m!==(p.miss||0)) o[`players.${id}.miss`]=m; });
     ok.sort((a,b)=>a.ms-b.ms);
     const fastest= ok.length>=2 ? ok[0].id : null;
     ok.forEach(x=>{ const p=P(s,x.id), streak=(p.streak||0)+1, fire=streak>=STREAK_AT, fast=x.id===fastest;
@@ -2756,13 +2817,18 @@ const Host = (()=>{
     let q=s.question, used=s.usedQ; for(let k=0;k<4&&q===s.question;k++) [q,used]=pickFrom(QUESTIONS,used);
     upd({question:q,usedQ:used,qSwaps:(s.qSwaps||0)+1,swapDone:s.swapReq});
   }
-  function otherQ(){ const s=S; if(s.phase!=='question'||s.qType!=='q') return; upd({swapReq:'profe:'+Date.now()}); }
+  function otherQ(){ const s=S; if(s.phase!=='question'||s.qType!=='q') return; upd({swapReq:'profe:'+nowMs()}); }
   let verAt=0;
   function tick(){
     const s=S; if(!isHost()||!gotFirst) return;
-    if(s.ver!==VER && Date.now()-verAt>5000){ verAt=Date.now(); upd({ver:VER}); }
+    if(s.ver!==VER && nowMs()-verAt>5000){ verAt=nowMs(); upd({ver:VER}); }
+    const key=keyOf(s);
+    if(s.paused || phKey!==key){ phKey=key; phAt=nowMs(); }
     if(s.paused) return;
-    const now=Clock.now(), key=keyOf(s);
+    // al abrir el tablero primero se cuadra la hora con el servidor (máx. 6 s): así una hora mal puesta no salta rondas
+    if(!enterAt) enterAt=nowMs(); if(!Clock.synced && nowMs()-enterAt<6000 && !['lobby','question','finished'].includes(s.phase)) return;
+    if(!['lobby','finished'].includes(s.phase) && !activeIds(s).length) return; // nadie en la pista: no gira en vacío
+    const mx=maxMs(s), el=nowMs()-phAt, now= mx&&el>mx+4000 ? Math.max(Clock.now(),(s.deadlineAt||0)+(s.phase==='go'&&el>mx+4000+PRIZE_LATE?PRIZE_LATE:0)) : Clock.now();
     if(s.phase==='lobby'){ fixDupes(s); gateTick(s); return; }
     if(s.phase==='question' && s.qType==='q' && s.swapReq && s.swapReq!==s.swapDone && lastSwap!==s.swapReq){ lastSwap=s.swapReq; swapQ(s); return; }
     if(s.phase==='countdown' && now>=s.deadlineAt) once(key,()=>upd(goObj(s)));
@@ -2770,12 +2836,14 @@ const Host = (()=>{
     else if(s.phase==='go'){
       const r=(s.roster||[]).filter(id=>P(s,id)&&!P(s,id).removed);
       const res=id=>{const x=P(s,id).res; return x&&x.go===s.goId?x:null;};
-      const all=r.every(id=>res(id));
+      // a quien lleva 2 rondas sin responder (cerró la página, sin batería) no se le espera; si vuelve, juega normal
+      const here=r.filter(id=>(P(s,id).miss||0)<2||res(id)), all=(here.length?here:r).every(id=>res(id));
       const undecided=r.some(id=>{const x=res(id); return x&&!x.decided;});
       // todos jugaron pero alguien no terminó de abrir su premio (cerró la página, se le fue internet): se espera poco
-      if(all && undecided){ if(doneKey!==key){ doneKey=key; doneAt=Date.now(); } } else doneKey='';
-      const tired= doneKey===key && Date.now()-doneAt>PRIZE_WAIT;
-      if((all&&!undecided) || tired || (now>=s.deadlineAt && !undecided) || now>=s.deadlineAt+PRIZE_WAIT) once(key,()=>resolve(s));
+      if(all && undecided){ if(doneKey!==key){ doneKey=key; doneAt=nowMs(); } } else doneKey='';
+      const soloChoques=r.every(id=>{const x=res(id); return !x||x.decided||!x.ok;}); // a quien se estrelló no se le espera casi nada
+      const tired= doneKey===key && nowMs()-doneAt>(soloChoques?3500:PRIZE_WAIT);
+      if((all&&!undecided) || tired || (now>=s.deadlineAt && !undecided) || now>=s.deadlineAt+PRIZE_LATE) once(key,()=>resolve(s));
     }
     else if(s.phase==='results' && now>=s.deadlineAt) once(key,()=>afterResults(s));
     else if(s.phase==='standings' && now>=s.deadlineAt) once(key,()=>toQuestion(s));
@@ -2785,14 +2853,14 @@ const Host = (()=>{
       else if(tv.stage==='reveal' && now>=s.deadlineAt) once(key,()=>launch(s));
     }
   }
-  setInterval(tick,200);
-  try{ const wk=new Worker(window.URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),300)'],{type:'text/javascript'}))); wk.onmessage=()=>{ if(document.hidden) tick(); }; }catch(e){}
+  setInterval(()=>safe('profe',tick),200);
+  try{ const wk=new Worker(window.URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),300)'],{type:'text/javascript'}))); wk.onmessage=()=>{ if(document.hidden) safe('profe',tick); }; }catch(e){}
   function rematch(){
     const o={phase:'lobby',gate:null,hurt:{},down:{},round:0,lastResults:null,askIds:[],askNext:[],question:'',ranking:null,awards:null,paused:false,oil:[],oilNext:[],pending:[],attackLog:[],trivia:null,tvm:null,lastLapStart:0,startedAt:0};
     activeIds(S).forEach(id=>Object.assign(o,{[`players.${id}.pos`]:0,[`players.${id}.res`]:null,[`players.${id}.shield`]:0,[`players.${id}.streak`]:0}));
     upd(o);
   }
-  function reset(){ lastKey=''; Backup.clear(); if(ROOM) ROOM.set(Object.assign(defaultState(),{hostId:TAB_ID})); }
+  function reset(){ lastKey=''; Backup.clear(); if(ROOM) ROOM.set(Object.assign(defaultState(),{hostId:TAB_ID,ver:VER,goId:(S.goId||0)+1,attackId:(S.attackId||0)+1,triviaId:(S.triviaId||0)+1})).catch(e=>{ console.error(e); toast('⚠️ No se pudo reiniciar. Intenta otra vez',4000); }); }
   function togglePause(){
     const now=Clock.now(), s=S;
     if(s.paused){ const d=now-(s.pausedAt||now); upd({paused:false,deadlineAt:(s.deadlineAt||now)+d,startedAt:s.startedAt?s.startedAt+d:0}); }
@@ -3070,8 +3138,12 @@ const trackPt=(s,lane)=>({s:s-Math.floor((lane+.001)/12)*46,o:laneOff(lane+.0001
   }
   function frame(now){
     if(!visible){ raf=null; return; }
+    raf=requestAnimationFrame(frame); // primero se pide el siguiente cuadro: un error no congela la pista
+    safe('pista',()=>paint(now));
+  }
+  function paint(now){
     const dt=Math.min(.05,(now-(last||now))/1000); last=now;
-    if(cine){ cine.steps.forEach(st=>{ if(!st.done&&now>=st.t){ st.done=true; st.fn(); } }); if(now>=cine.end) cine=null; }
+    if(cine){ cine.steps.forEach(st=>{ if(!st.done&&now>=st.t){ st.done=true; safe('escena',st.fn); } }); if(now>=cine.end) cine=null; }
     // cámara
     if(camFollow && cars[camFollow]){ const p=cpose(cars[camFollow]); camT.x=p.x; camT.y=p.y; }
     const f=Math.min(1,dt*3.2); cam.x+=(camT.x-cam.x)*f; cam.y+=(camT.y-cam.y)*f; cam.z+=(camT.z-cam.z)*f;
@@ -3184,7 +3256,6 @@ const trackPt=(s,lane)=>({s:s-Math.floor((lane+.001)/12)*46,o:laneOff(lane+.0001
       if(cine&&cine.cap){ const ct=Math.min(1,(now-cine.cap.t)/250); ctx.globalAlpha=lb*ct; ctx.font='900 36px Outfit, system-ui'; ctx.textAlign='center'; ctx.fillStyle=cine.cap.color; ctx.fillText(cine.cap.text,W/2,H-bh/2+(1-ct)*14); }
       ctx.globalAlpha=1;
     }
-    raf=requestAnimationFrame(frame);
   }
   function setVisible(v){ visible=v; if(v){ if(!cv) init(); fit(); if(!raf){ last=0; raf=requestAnimationFrame(frame);} } }
   return {sync,setVisible,fit,busy:()=>!!cine};
@@ -3232,7 +3303,7 @@ const Board = (()=>{
     if(s.startedAt && !['lobby','finished'].includes(s.phase)){ const el=(s.paused?s.pausedAt:Clock.now())-s.startedAt; tEl.classList.remove('hidden'); tEl.textContent='⏱ '+mmss(Math.max(0,el)); }
     else tEl.classList.add('hidden');
     if(s.phase==='countdown'){
-      const left=s.deadlineAt-Clock.now(), lit=clamp(7-Math.ceil(left/700),0,5), go=left<=700;
+      const left=s.deadlineAt-Clock.now(), lit=clamp(6-Math.ceil(left/700),0,4), go=left<=700;
       $('countOv').classList.remove('hidden');
       [...$('lights').children].forEach((el,i)=>{ el.className= go?'g': i<lit?'r':''; });
       $('countTxt').textContent= go?'¡YA!':'';
@@ -3295,7 +3366,7 @@ const Board = (()=>{
     let st='';
     let arr=false;
     if(lobby && s.gate){ const on=engineOn(s,p); st=on?'<span class="st done">🔥</span>':'<span class="st wait">…</span>';
-      if(on){ const k=s.gate.id+p.id; if(!pistaAt[k]) pistaAt[k]=Date.now(); arr=Date.now()-pistaAt[k]<900; } }
+      if(on){ const k=s.gate.id+p.id; if(!pistaAt[k]) pistaAt[k]=nowMs(); arr=nowMs()-pistaAt[k]<900; } }
     if(!lobby){
       if(s.phase==='go' && (s.down||{})[p.id]) st='<span class="st wait">🔧</span>';
       else if(s.phase==='go' && (s.roster||[]).includes(p.id)) st= (p.res&&p.res.go===s.goId)?'<span class="st done">✓</span>':'<span class="st wait">…</span>';
